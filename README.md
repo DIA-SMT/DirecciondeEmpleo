@@ -6,7 +6,7 @@ Prototipo de la plataforma de empleo para la **Dirección de Empleo y Emprendimi
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Prototipo navegable de la plataforma: inicio público (cursos, resultados, empresas que publican búsquedas, programas y oficinas); cuenta para personas que buscan empleo (cursos, CV, ofertas, recorrido); y panel de la oficina (embudo de inserción, personas, cursos, empresas, demanda de oficios y seguimiento), todo conectado con un registro único por persona. |
+| `index.html` | Prototipo navegable de la plataforma: inicio público (cursos, resultados, empresas que publican búsquedas, programas y oficinas); cuenta para personas que buscan empleo (cursos, CV, ofertas, recorrido); y panel de la oficina (recorrido del curso al trabajo, personas con su CV, cursos con lista de inscriptos, empresas, demanda de oficios y seguimiento), todo conectado con un registro único por persona. |
 | `propuesta/index.html` | Página con la propuesta: diagnóstico de la oficina, brechas, módulos, indicadores y próximos pasos. |
 
 Son páginas HTML autocontenidas: se abren directamente en el navegador, sin instalar nada.
@@ -19,10 +19,12 @@ Son páginas HTML autocontenidas: se abren directamente en el navegador, sin ins
 
 ## Importante
 
-- **Datos de ejemplo:** personas, empresas, cupos y resultados (312 inscriptos, 41 % que consiguió trabajo, etc.) son inventados para la demo.
-- **Datos reales:** programas de empleo, montos, oficinas, teléfonos y novedades salen de [empleotucuman.gob.ar](https://empleotucuman.gob.ar/) (diciembre de 2026).
+- **Datos de ejemplo:** personas, empresas, cupos y resultados (312 inscriptos, 57 % de quienes terminaron consiguió trabajo, etc.) son inventados para la demo.
+- **Cursos reales:** son los que dio la Dirección municipal en 2026, según notas de prensa, con los horarios de ese ciclo. La fecha del próximo ciclo está a confirmar y los cupos son de ejemplo.
+- **Datos reales:** programas de empleo, montos y dirección de la oficina salen de [empleotucuman.gob.ar](https://empleotucuman.gob.ar/) (diciembre de 2026).
 - **Login de prueba:** no valida ni guarda contraseñas. Las cuentas y lo que se carga quedan solo en el navegador (localStorage).
-- **IA y PDF del CV:** el botón "Mejorar redacción con IA" y la descarga en PDF usan funciones de Claude y solo aparecen cuando la página se abre como artifact en claude.ai. Fuera de Claude se ocultan; para producción hay que conectarlos a un backend propio.
+- **PDF del CV:** se descarga desde cualquier navegador, sin conexión a internet (usa jsPDF, incluido en `index.html`).
+- **IA del CV:** el botón "Mejorar redacción con IA" usa funciones de Claude y solo aparece cuando la página se abre como artifact en claude.ai. Fuera de Claude se oculta; para producción hay que conectarlo a un backend propio.
 
 ## Próximos pasos para producción
 
