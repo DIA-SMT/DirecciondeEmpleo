@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plataforma de Empleo · Propuesta</title>
+<meta name="claude:search" content="Propuesta de plataforma digital para la Dirección de Empleo y Emprendimientos de la Municipalidad de San Miguel de Tucumán. Página de una sola columna con diagnóstico de la oficina, qué existe hoy, módulos propuestos (inscripción a cursos, CV asistido, bolsa de empresas, demanda de oficios, seguimiento de inserción), indicadores y próximos pasos. Estilo institucional azul marino con acentos azul y amarillo, con un panel de ejemplo del embudo de inserción laboral.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Lexend:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0a1322;--blue:#0166ff;--sky:#7fb0ff;--yel:#f6c90e;--grn:#2f9e4a;--org:#c2580c;
+--bg:light-dark(#fff,#0c1626);--alt:light-dark(#eef3fb,#111d31);--card:light-dark(#fff,#16243b);--ink:light-dark(#0f1b2d,#e4ebf6);--mute:light-dark(#566479,#9cadc4);--line:light-dark(#d9e2f0,#26364f);--tint:light-dark(#e3edff,#1a2c4a);--link:light-dark(#0052d4,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,"DM Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.01em;max-width:24ch}
+h3{font-size:19px;font-weight:600}
+p{margin:0}a{color:var(--link)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(48px,7vw,88px) 0}section.alt{background:var(--alt)}
+.lead{font-size:18px;color:var(--mute);max-width:68ch;margin-top:14px}
+.grid{display:grid;gap:18px;margin-top:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+ul.dots{list-style:none;padding:0;margin:10px 0 0}ul.dots li{position:relative;padding-left:20px;margin:7px 0}ul.dots li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(circle at 88% 8%,rgba(45,176,255,.24),transparent 44%),linear-gradient(165deg,#111d31 0,#1a2536 55%,#243243 100%);color:#e4ebf6;position:relative}
+.top{display:flex;align-items:center;gap:14px;padding:22px 0}
+.top img{width:40px;height:40px}
+.brand{font-size:12px;line-height:1.15;font-weight:700;color:#eef3fb}.brand small{display:block;font-weight:500;font-size:10px;opacity:.75}
+.sep{width:1px;height:34px;background:#3a4a63}
+.app{display:flex;align-items:center;gap:8px}.app svg{color:var(--yel)}.app b{font-family:Lexend;font-size:18px;color:var(--sky);font-weight:700;display:block;line-height:1}.app span{font-size:11px;color:#9cadc4}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(20px,4vw,48px) 0 clamp(70px,9vw,110px)}
+@media(max-width:900px){.herogrid{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--sky)}
+.eyebrow::before{content:"";width:16px;height:9px;border-radius:9px 0 9px 0;background:var(--yel)}
+.hero h1{font-size:clamp(36px,5.4vw,56px);font-weight:800;line-height:1.04;margin-top:14px;color:#fff;letter-spacing:-.015em}
+.hero h1 span{display:block;color:var(--sky)}
+.hero .intro{color:#c3d0e3;font-size:17.5px;margin-top:18px;max-width:56ch}
+.asks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px}
+.asks li{display:flex;gap:12px;align-items:center;font-weight:500;color:#eef3fb}
+.asks li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--yel);box-shadow:0 0 0 4px rgba(246,201,14,.15)}
+.asks-t{margin-top:26px;font-size:13px;font-weight:700;color:#9cadc4}
+.panel{background:#0e192b;border:1px solid #2a3a55;border-radius:18px;padding:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.ph{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9cadc4;border-bottom:1px solid #22324b;padding-bottom:12px}
+.ph b{color:#eef3fb;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi{background:#16243b;border-radius:12px;padding:12px}.kpi b{font-family:Lexend;font-size:clamp(22px,3vw,28px);color:#fff;display:block;line-height:1.1}.kpi span{font-size:12.5px;color:#9cadc4}
+.kpi.on b{color:var(--yel)}
+.fun{display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:13.5px;color:#c3d0e3}
+.bar{height:14px;background:#1d2d47;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.fr:nth-last-child(2) .bar i{background:var(--yel)}
+.fr b{text-align:right;color:#fff}
+.tops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;font-size:13px;color:#c3d0e3}
+.tops h4{margin:0 0 4px;font-size:13px;color:#fff}.tops ol{margin:0;padding-left:18px}
+.sample{font-size:12px;color:var(--yel);margin-top:14px;opacity:.9}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:clamp(40px,6vw,70px);width:100%;display:block}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <img alt="Municipalidad de San Miguel de Tucumán" src="data:image/webp;base64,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">
+   <div class="brand"><small>Ciudad</small>San Miguel de<br>Tucumán</div>
+   <div class="sep"></div>
+   <div class="app"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg><div><b>Empleo</b><span>Propuesta de plataforma</span></div></div>
+  </div>
+  <div class="herogrid">
+   <div>
+    <div class="eyebrow">Dirección de Empleo y Emprendimientos · 14 de diciembre de 2026</div>
+    <h1>La oficina capacita y coloca gente <span>pero no puede seguir ese recorrido</span></h1>
+    <p class="intro">La Dirección de Empleo y Emprendimientos, a cargo de Luis Chalín, da cursos de oficios gratuitos y trabaja con unas 20 empresas para ubicar gente. La inscripción es presencial con DNI. El CV y los programas nacionales pasan por Portal Empleo. Por lo que se ve públicamente, no hay un sistema local que mida cuántas personas capacitadas consiguen trabajo, ni en qué empresa.</p>
+    <p class="asks-t">Lo que pidió Marco y esta propuesta cubre</p>
+    <ul class="asks">
+     <li>Armar un CV</li><li>Detectar qué oficios hacen falta</li><li>Una bolsa de empresas con convenio con la Muni</li><li>Inscribirse a los cursos</li><li>Medir cuántos se capacitan y consiguen trabajo, y dónde</li>
+    </ul>
+   </div>
+   <div class="panel" aria-label="Ejemplo del panel de la oficina">
+    <div class="ph"><b>Panel de la oficina · Seguimiento de inserción</b><span>Ciclo 2027</span></div>
+    <div class="kpis">
+     <div class="kpi"><b>312</b><span>inscriptos a cursos</span></div>
+     <div class="kpi on"><b>41%</b><span>consiguió trabajo</span></div>
+     <div class="kpi"><b>23</b><span>empresas con convenio</span></div>
+    </div>
+    <div class="fun" id="fun"></div>
+    <div class="tops">
+     <div><h4>Dónde entraron</h4><ol><li>Comercio minorista · 34</li><li>Gastronomía · 27</li><li>Construcción · 19</li></ol></div>
+     <div><h4>Oficios más pedidos</h4><ol><li>Electricista · 18 vacantes</li><li>Atención al público · 15</li><li>Ayudante de cocina · 11</li></ol></div>
+    </div>
+    <p class="sample">Datos de ejemplo: así se vería el panel con los registros reales.</p>
+   </div>
+  </div>
+ </div>
+ <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 18 480 14 720 34s480 32 720 6v40H0Z" fill="#0166ff"/><path d="M0 58C260 32 500 30 740 48s460 26 700 2v30H0Z" fill="#f6c90e"/><path d="M0 68C280 46 520 46 760 60s440 18 680 0v20H0Z" fill="var(--bg)"/></svg>
+</header>
+
+<style>
+nav.sec{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-width:900px){nav.sec{position:sticky;top:0}}
+nav.sec .wrap{display:flex;gap:4px;white-space:nowrap}
+nav.sec a{flex:none;padding:14px 12px;font-size:14.5px;font-weight:500;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent}
+nav.sec a:hover,nav.sec a:focus-visible{color:var(--ink);border-color:var(--blue)}
+</style>
+<nav class="sec"><div class="wrap scroll">
+ <a href="#oficina">La oficina</a><a href="#hoy">Qué hace hoy</a><a href="#herramientas">Herramientas</a><a href="#brechas">Brechas</a><a href="#propuesta">Propuesta</a><a href="#indicadores">Indicadores</a><a href="#pasos">Próximos pasos</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+
+<style>
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.dir.main{border:2px solid var(--blue);background:var(--tint)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--blue);color:#fff;margin-bottom:12px}
+.tag.off{background:var(--line);color:var(--mute)}
+dl.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:15px}
+dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+</style>
+<section id="oficina"><div class="wrap">
+ <h2>Hay dos “Direcciones de Empleo”: la plataforma es para la municipal</h2>
+ <p class="lead">Se confunden fácil porque tienen casi el mismo nombre y trabajan juntas en la red de oficinas. Este proyecto apunta a la oficina de la Municipalidad.</p>
+ <div class="grid two">
+  <div class="card dir main"><span class="tag">Para esta oficina</span><h3>Dirección de Empleo y Emprendimientos (municipal)</h3>
+   <dl class="kv"><dt>Director</dt><dd>Luis (Osvaldo Luis) Chalín</dd><dt>Depende de</dt><dd>Secretaría de Gobierno de la Municipalidad (secretaria Camila Giuliano)</dd><dt>Sede</dt><dd>Av. Juan B. Justo 951, San Miguel de Tucumán</dd><dt>Contacto</dt><dd>direccionempleo3@gmail.com</dd><dt>Alcance</dt><dd>Vecinos de la capital</dd></dl></div>
+  <div class="card dir"><span class="tag off">Coordina la red</span><h3>Dirección de Empleo (provincial)</h3>
+   <dl class="kv"><dt>Director</dt><dd>Julio Alberto Jarma</dd><dt>Depende de</dt><dd>Subsecretaría de Desarrollo Productivo, Secretaría de Producción</dd><dt>Sede</dt><dd>Laprida 55, San Miguel de Tucumán</dd><dt>Sitio</dt><dd><a href="https://empleotucuman.gob.ar">empleotucuman.gob.ar</a></dd><dt>Alcance</dt><dd>Toda la provincia; coordina 47 oficinas, entre ellas la municipal</dd></dl></div>
+ </div>
+</div></section>
+
+<style>
+.figs{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
+.fig{border-top:4px solid var(--blue);padding-top:14px}
+.fig b{font-family:Lexend;font-size:clamp(44px,6vw,60px);font-weight:800;color:var(--blue);line-height:1;display:block}
+.fig p{margin-top:8px;font-weight:500}.fig small{display:block;color:var(--mute);font-size:13.5px;margin-top:4px}
+.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+</style>
+<section id="hoy" class="alt"><div class="wrap">
+ <h2>Qué hace hoy: cursos de oficios, intermediación y programas de Nación</h2>
+ <p class="lead">Según el propio Chalín, el área existe para capacitar e intermediar, sobre todo para que los jóvenes consigan su primer trabajo. Cuando en 2023 se desfinanció el sistema nacional de capacitaciones, el municipio empezó a dar cursos propios, que según él se pagan con fondos del Banco Mundial.</p>
+ <div class="grid figs">
+  <div class="fig"><b>468</b><p>personas en programas de primer empleo y reinserción</p><small>Desde el inicio de la gestión, según Chalín (LV12, sep. 2026)</small></div>
+  <div class="fig"><b>+800</b><p>vecinos capacitados en los primeros 11 meses</p><small>Primer año de la gestión Chahla (prensa municipal)</small></div>
+  <div class="fig"><b>~20</b><p>empresas de la capital que trabajan activamente con la oficina</p><small>Según Chalín (prensa municipal, jul. 2025)</small></div>
+ </div>
+ <div class="grid three">
+  <div class="card"><h3>Capacitación</h3><ul class="dots"><li>Oficios presenciales: electricidad, carpintería, herrería, pintura, costura, bordado, crochet, cestería</li><li>Economía del conocimiento, en parte virtual</li><li>Habilidades blandas, CV y entrevistas</li><li>Costos y redes sociales para emprender</li></ul></div>
+  <div class="card"><h3>Intermediación y programas</h3><ul class="dots"><li>Entrenamiento para el Trabajo: 5 días por semana, 4 horas por día, con estímulo que paga Nación</li><li>Programa de Inserción Laboral</li><li>Talleres de Orientación Laboral para Volver al Trabajo</li><li>Un equipo que busca empresas para vincular</li></ul></div>
+  <div class="card"><h3>En territorio</h3><ul class="dots"><li>Cursos de verano en la sede</li><li>Jornadas en barrios, por ejemplo en Villa 9 de Julio</li><li>Arreglos gratis a comercios de barrio como práctica de los alumnos</li><li>Jóvenes ubicados en Su Niño (8), La Pizzada (11) y Bazares Zoom (10)</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+.tools{margin-top:28px;border-top:1px solid var(--line)}
+.tool{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.tool h3{font-size:16.5px}.tool p{color:var(--mute)}
+@media(max-width:700px){.tool{grid-template-columns:minmax(0,1fr) auto}.tool p{grid-column:1/-1;grid-row:2}}
+.pill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:light-dark(#dcf3e2,#173a24);color:light-dark(#1d7a37,#7fd796)}
+.pill.pap{background:light-dark(#fff2c4,#3d3310);color:light-dark(#8a6400,#f6c90e)}
+.pill.no{background:light-dark(#ffe4d3,#40220f);color:light-dark(#b2470a,#ffa66b)}
+.concl{margin-top:32px;background:var(--blue);color:#fff;border-radius:16px;padding:clamp(20px,3vw,30px);font-size:17.5px;max-width:none}
+.concl b{font-family:Lexend;font-weight:700}
+</style>
+<section id="herramientas"><div class="wrap">
+ <h2>“No tienen nada” es casi cierto: usan sistemas de Nación y Provincia, pero nada propio</h2>
+ <div class="tools" id="tools"></div>
+ <p class="concl"><b>Conclusión:</b> la plataforma no tiene que reemplazar a Portal Empleo, sino cubrir lo local que nadie cubre: los cursos propios de la Muni, las empresas con convenio y el seguimiento de cada persona hasta que consigue trabajo. Conviene confirmarlo con el equipo de la oficina, que puede llevar registros internos en planillas.</p>
+</div></section>
+
+<style>
+table.gap{width:100%;border-collapse:collapse;margin-top:28px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+table.gap th{font-family:Lexend;font-weight:600;font-size:14px;text-align:left;padding:14px 18px;background:var(--tint)}
+table.gap td{padding:16px 18px;border-top:1px solid var(--line);vertical-align:top}
+table.gap td:first-child{font-weight:700;width:18%}table.gap td:nth-child(2){color:var(--mute);width:30%}
+table.gap td:last-child b{color:var(--blue)}
+@media(max-width:600px){table.gap td,table.gap td:first-child,table.gap td:nth-child(2){width:auto;padding-inline-end:16px}table.gap tr{padding-inline:16px}table.gap td:first-child{font-family:Lexend;font-size:16px;padding-inline-start:0}table.gap td:first-child::before{display:none}}
+</style>
+<section id="brechas" class="alt"><div class="wrap">
+ <h2>Cada pedido de Marco frente a lo que existe hoy</h2>
+ <table class="gap stack"><thead><tr><th>Pedido</th><th>Qué existe hoy</th><th>Qué tendría que resolver la plataforma</th></tr></thead><tbody id="gaps"></tbody></table>
+</div></section>
+
+<style>
+.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:32px;counter-reset:s}
+@media(max-width:900px){.journey{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0}}
+.step{position:relative;padding:44px 14px 0 0}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;background:var(--card);border:2px solid var(--blue);color:var(--blue);font:700 14px/28px Lexend;text-align:center;z-index:1}
+.step::after{content:"";position:absolute;top:15px;left:32px;right:0;height:2px;background:var(--blue);opacity:.35}
+.step:last-child::after{display:none}
+.step.win::before{background:var(--yel);border-color:var(--yel);color:#0a1322}
+.step b{display:block;font-family:Lexend;font-weight:600}.step span{color:var(--mute);font-size:14.5px}
+.mods{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.mod h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.who{font:700 12px "DM Sans";padding:3px 10px;border-radius:99px;background:var(--tint);color:var(--link)}
+.mod.first{border:2px solid var(--blue)}
+.mod .v1{font-size:12.5px;font-weight:700;color:var(--grn)}
+</style>
+<section id="propuesta"><div class="wrap">
+ <h2>Propuesta: una plataforma que sigue a cada vecino desde el curso hasta el trabajo</h2>
+ <p class="lead">El centro es un registro único por persona. Cada módulo suma un paso del recorrido, y el panel de gestión los junta.</p>
+ <div class="journey" id="journey"></div>
+ <div class="grid mods" id="mods"></div>
+ <p style="margin-top:18px;color:var(--mute);font-size:14.5px">Los módulos marcados como <b style="color:var(--grn)">primera versión</b> son los que conviene construir primero. Para vecinos sin computadora, todo se puede usar desde el celular y con avisos por WhatsApp, y se puede integrar con <b>Migue</b>.</p>
+</div></section>
+
+<style>
+.ind .card h3{font-size:21px}
+</style>
+<section id="indicadores" class="alt ind"><div class="wrap">
+ <h2>Indicadores para responder “cuántos lo logran y dónde”</h2>
+ <p class="lead">La pregunta de Marco se responde con un embudo por cohorte de curso y un registro de cada contratación. Para que el número sea creíble, la inserción se tiene que confirmar con la empresa y volver a verificar después de unos meses.</p>
+ <div class="grid two">
+  <div class="card"><h3>Cuántos</h3><ul class="dots"><li>Inscriptos, que empiezan y que terminan cada curso</li><li>Con CV listo y derivados a entrevistas</li><li>Contratados o en pasantía: <b>tasa de inserción</b> por curso y por oficio</li><li>Siguen trabajando a los 3, 6 y 12 meses</li><li>Tiempo entre el fin del curso y el primer trabajo</li></ul></div>
+  <div class="card"><h3>Dónde y quiénes</h3><ul class="dots"><li>Empresa, rubro y tipo de contrato (pasantía, Inserción Laboral, empleo formal)</li><li>Barrio de residencia, para ver a qué zonas llega la oficina y a cuáles no</li><li>Edad, género y nivel educativo, para ver a quién le sirve cada curso</li><li>Vacantes que las empresas pidieron y no se pudieron cubrir: es la señal para abrir nuevos cursos</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+.risks{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.risk h3{display:flex;gap:10px;align-items:center}
+.risk h3 svg{flex:none;color:var(--org)}
+.risk p{color:var(--mute);margin-top:8px;font-size:15.5px}
+.phases{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:40px}
+.phase{background:var(--card);border-radius:14px;padding:22px;border:1px solid var(--line)}
+.phase .n{font:800 40px/1 Lexend;color:var(--blue)}
+.phase.now{background:var(--navy);color:#e4ebf6;border-color:var(--navy)}.phase.now .n{color:var(--yel)}.phase.now h3{color:#fff}
+.phase.now ul.dots li::before{background:var(--yel)}
+.phase h3{margin-top:8px}
+</style>
+<section id="pasos"><div class="wrap">
+ <h2>Antes de construir: validar con la oficina y cuidar los datos personales</h2>
+ <div class="grid risks" id="risks"></div>
+ <div class="grid phases">
+  <div class="phase now"><div class="n">1</div><h3>Relevamiento</h3><ul class="dots"><li>Reunión con Chalín y su equipo</li><li>Ver qué registran hoy y cómo (planillas, papel)</li><li>Lista de empresas activas y cursos del próximo ciclo</li><li>Acordar qué cuenta como “consiguió trabajo”</li></ul></div>
+  <div class="phase"><div class="n">2</div><h3>Primera versión</h3><ul class="dots"><li>Inscripción online a cursos con cupos</li><li>Registro único de personas</li><li>Padrón de empresas y vacantes</li><li>Seguimiento básico de inserción y panel</li></ul></div>
+  <div class="phase"><div class="n">3</div><h3>Ampliación</h3><ul class="dots"><li>Asistente para armar el CV</li><li>Análisis de demanda de oficios</li><li>Seguimiento a 3, 6 y 12 meses</li><li>Integración con datos de Portal Empleo si Nación lo permite</li></ul></div>
+ </div>
+</div></section>
+
+<style>
+#fuentes ul{columns:2 300px;column-gap:40px;padding-left:18px;margin:20px 0 0}
+#fuentes li{break-inside:avoid;margin:6px 0;font-size:15px}
+footer{background:var(--blue);color:#fff;position:relative;padding:clamp(56px,8vw,80px) 0 34px}
+footer p{max-width:72ch;font-size:15px}
+footer .wave2{position:absolute;top:-1px;left:0;width:100%;height:44px;display:block;transform:scaleY(-1)}
+</style>
+<section id="fuentes" class="alt"><div class="wrap">
+ <h2>Fuentes</h2>
+ <ul>
+  <li>LV12: entrevista a Luis Chalín (29/9/2026)</li>
+  <li>Municipalidad SMT: jóvenes en Su Niño (30/7/2025)</li>
+  <li>Municipalidad SMT: más de 800 vecinos capacitados</li>
+  <li>Municipalidad SMT: la oficina en los barrios</li>
+  <li>Municipalidad SMT: Entrenamiento e Inserción Laboral</li>
+  <li><a href="https://www.contextotucuman.com/nota/392595/once-jovenes-capacitados-por-el-municipio-comienzan-su-primera-experiencia-laboral-en-la-pizzada-.html">Contexto: 11 jóvenes en La Pizzada</a></li>
+  <li>Tucten: jóvenes en Bazares Zoom (abr. 2026)</li>
+  <li>El Tucumano: arreglos a comercios de barrio</li>
+  <li><a href="https://www.lagaceta.com.ar/nota/1144669/sociedad/abren-talleres-gratuitos-oficios-herramientas-comercializacion-para-futuros-emprendedores.html">La Gaceta: inscripción presencial con DNI (jul. 2026)</a></li>
+  <li>Gobierno de Tucumán: convenio con Psicología UNT (nov. 2026)</li>
+  <li>Gobierno de Tucumán: Dirección de Empleo provincial</li>
+  <li><a href="https://empleotucuman.gob.ar">empleotucuman.gob.ar: red de oficinas de empleo</a></li>
+  <li>La Gaceta: Portal Empleo, usuarios y empresas (may. 2026)</li>
+  <li><a href="https://www.argentina.gob.ar/trabajo/empleo">Argentina.gob.ar: Portal Empleo y programas</a></li>
+ </ul>
+</div></section>
+
+<footer>
+ <svg class="wave2" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v20C1180 40 940 42 720 30S240 8 0 28Z" fill="var(--alt)"/><path d="M0 28C240 8 480 18 720 30s460 10 720-10v4C1180 44 940 46 720 34S240 14 0 32Z" fill="#f6c90e"/></svg>
+ <div class="wrap"><p>Preparado para Marco Rossi por el área de Inteligencia Artificial con información pública al 14/12/2026. Las cifras de la oficina son declaraciones a la prensa y hay que confirmarlas con el equipo de la Dirección de Empleo y Emprendimientos.</p></div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fun=[['Inscriptos',312],['Terminaron el curso',224],['Con CV listo',198],['Derivados a entrevistas',161],['Consiguieron trabajo',128],['Siguen a 6 meses',97]];
+document.getElementById('fun').innerHTML=fun.map(([l,v])=>`<div class="fr"><span>${l}</span><div class="bar"><i style="width:${(v/312*100).toFixed(1)}%"></i></div><b>${v}</b></div>`).join('');
+
+const tools=[['Portal Empleo (Nación)','CV, ofertas, cursos y alta a programas. Las oficinas municipales asesoran sobre su uso. Tiene más de 3,4 millones de personas y 54 mil empresas registradas.','ok','Lo usan'],
+['SIPE (Provincia)','Sistema Informático Provincial de Empleo, que la Dirección provincial usa con las oficinas para atender consultas de beneficiarios.','ok','Lo usan'],
+['Inscripción a cursos municipales','Presencial, con DNI, en Juan B. Justo 951. La difusión es por redes sociales y prensa.','pap','En papel'],
+['Padrón de empresas y convenios','Se nombran unas 20 empresas activas, pero no hay un registro público ni una bolsa de vacantes local.','no','No encontrado'],
+['Seguimiento de resultados','Solo cifras sueltas en notas de prensa. No hay un tablero de cuántos capacitados consiguen trabajo, dónde ni por cuánto tiempo.','no','No encontrado']];
+document.getElementById('tools').innerHTML=tools.map(([h,p,c,t])=>`<div class="tool"><h3>${h}</h3><p>${p}</p><span class="pill ${c}">${t}</span></div>`).join('');
+
+const gaps=[['Armar un CV','Talleres presenciales y el generador de CV de Portal Empleo.','Un asistente simple, desde el celular, que arme el CV con preguntas guiadas, lo descargue en PDF y lo deje guardado para las derivaciones.'],
+['Detectar necesidades de oficios','Percepción del equipo (“los oficios tienen mucha demanda”). No hay registro.','Cruzar vacantes pedidas por empresas, búsquedas que no se cubrieron e inscripciones, y mostrar qué oficios faltan para decidir qué cursos abrir.'],
+['Bolsa de empresas con convenio','Unas 20 empresas activas, sin padrón ni publicación de vacantes.','Un padrón de empresas con convenio, sus vacantes y un canal para que la oficina derive candidatos ya capacitados.'],
+['Inscripción a cursos','Presencial con DNI en Juan B. Justo 951; difusión por redes.','Inscripción online con cupos, lista de espera, confirmación y recordatorios por WhatsApp, y carga asistida en el mostrador.'],
+['Medir quién consigue trabajo y dónde','Cifras sueltas en prensa (468 personas, +800 capacitados).','Seguimiento por persona del curso a la contratación, confirmado por la empresa, con permanencia a 3, 6 y 12 meses y un panel para la gestión.']];
+document.getElementById('gaps').innerHTML=gaps.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const steps=[['Se inscribe','online o en el mostrador'],['Se capacita','asistencia y certificado'],['Arma su CV','con el asistente'],['Es derivado','a una empresa con convenio'],['Consigue trabajo','pasantía o empleo'],['Seguimiento','3, 6 y 12 meses']];
+document.getElementById('journey').innerHTML=steps.map(([b,s],i)=>`<div class="step${i==4?' win':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+
+const mods=[['Inscripción a cursos','vecinos',1,['Catálogo de cursos municipales con fechas y cupos','Inscripción con DNI y lista de espera','Avisos por WhatsApp y control de asistencia']],
+['CV asistido','vecinos',0,['Preguntas guiadas, pensadas para el celular','Usa los cursos terminados como experiencia','PDF descargable y perfil para derivar']],
+['Bolsa de empresas','empresas',1,['Padrón de empresas con convenio','Carga de vacantes y perfiles buscados','Derivación de candidatos y respuesta de la empresa']],
+['Demanda de oficios','gestión',0,['Ranking de oficios pedidos y no cubiertos','Comparación con la oferta de cursos','Insumo para planificar el próximo ciclo']],
+['Seguimiento de inserción','equipo',1,['Registro único por persona','Contratación confirmada por la empresa','Controles de permanencia a 3, 6 y 12 meses']],
+['Panel de gestión','Chalín y la Secretaría',1,['Embudo por curso y por cohorte','Dónde entró la gente: empresa, rubro, barrio','Reportes para la Secretaría y para financiadores']]];
+document.getElementById('mods').innerHTML=mods.map(([h,w,f,l])=>`<div class="card mod${f?' first':''}"><h3>${h}<span class="who">${w}</span></h3>${f?'<span class="v1">Primera versión</span>':''}<ul class="dots">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const ic='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
+const risks=[['Datos personales','DNI, CV, situación laboral y datos de salud o discapacidad están protegidos por la Ley 25.326. Hace falta consentimiento informado, acceso por roles y no publicar datos de personas.'],
+['No duplicar Portal Empleo','Los programas de Nación se siguen dando de alta allí. La plataforma debería guardar la referencia y no pedirle a la persona que cargue todo dos veces.'],
+['Brecha digital','Muchos usuarios llegan sin computadora. Hace falta un diseño para celular, avisos por WhatsApp y carga asistida en el mostrador de la oficina.'],
+['Que el equipo la use','Si cargar datos le suma trabajo a la oficina, el seguimiento no se va a sostener. Conviene diseñarla con el equipo de Chalín desde el principio.']];
+document.getElementById('risks').innerHTML=risks.map(([h,p])=>`<div class="card risk"><h3>${ic}${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
