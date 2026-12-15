@@ -6,7 +6,7 @@ Prototipo de la plataforma de empleo para la **Dirección de Empleo y Emprendimi
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Prototipo navegable de la plataforma: inicio público con carrusel, cursos, programas de empleo, oficinas y novedades; cuenta para personas que buscan empleo (cursos, CV, ofertas, recorrido); y panel de la oficina (embudo de inserción, personas, cursos, empresas, demanda de oficios y seguimiento). |
+| `index.html` | Prototipo navegable de la plataforma: inicio público (cursos, resultados, empresas que publican búsquedas, programas y oficinas); cuenta para personas que buscan empleo (cursos, CV, ofertas, recorrido); y panel de la oficina (embudo de inserción, personas, cursos, empresas, demanda de oficios y seguimiento), todo conectado con un registro único por persona. |
 | `propuesta/index.html` | Página con la propuesta: diagnóstico de la oficina, brechas, módulos, indicadores y próximos pasos. |
 
 Son páginas HTML autocontenidas: se abren directamente en el navegador, sin instalar nada.
