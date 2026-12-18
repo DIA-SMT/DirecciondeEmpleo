@@ -45,6 +45,8 @@ Los datos se leen al arrancar y cada cambio se guarda en la base antes de contes
 | `POST /api/entrevista/voz` | Lee la pregunta con la voz de Migue (unos US$ 0,002) | `google/gemini-3.8-flash-lite-tts` |
 | `POST /api/cv/mejorar` | Escribe el perfil del CV y mejora las tareas | `anthropic/claude-haiku-5.5` |
 | `POST /api/ayuda` | Chat de ayuda de la página, sin cuenta. Usa `ayuda.mjs` y los cursos de la base | `anthropic/claude-haiku-5.5` |
+| `GET /mp/…` | Archivos de MediaPipe para la entrevista con cámara (la cara se analiza en el navegador). Comprimidos, con caché de 30 días. |
+| `GET /videos/migue-escucha.mp4`, `/videos/migue-habla.mp4` | Clips de Migue para la entrevista, servidos por partes (Safari lo necesita). |
 
 La velocidad, las pausas, la entonación y el volumen se miden en el dispositivo de la persona (`medir()` en `index.html`), no los opina la IA.
 

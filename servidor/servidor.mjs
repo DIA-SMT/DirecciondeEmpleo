@@ -2,6 +2,7 @@
 // En el registro quedan hora, pedido y estado: nunca datos de las personas, audios ni respuestas.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { hayClave, escuchar, preguntar, cerrar, hablar, mejorarCv, ayudar, APARTES } from './ia.mjs';
@@ -190,6 +191,35 @@ const ENVIAR = {
 };
 
 const PAGINAS = { '/': '../index.html', '/index.html': '../index.html', '/demo/': '../demo/index.html' };
+// Reconocimiento de la cara para la entrevista con cámara (MediaPipe): corre en el navegador; acá solo se sirven sus archivos.
+// Pesan unos 15 MB comprimidos (cara y manos) y se bajan solo si la persona prende la cámara.
+const MP_DIR = './node_modules/@mediapipe/tasks-vision/';
+const MP = {
+  '/mp/vision_bundle.mjs': [MP_DIR + 'vision_bundle.mjs', 'text/javascript; charset=utf-8'],
+  '/mp/vision_wasm_internal.js': [MP_DIR + 'wasm/vision_wasm_internal.js', 'text/javascript; charset=utf-8'],
+  '/mp/vision_wasm_internal.wasm': [MP_DIR + 'wasm/vision_wasm_internal.wasm', 'application/wasm'],
+  '/mp/face_landmarker.task': ['./modelos/face_landmarker.task', 'application/octet-stream'],
+  '/mp/hand_landmarker.task': ['./modelos/hand_landmarker.task', 'application/octet-stream'],
+};
+// Clips de Migue para la entrevista (generados una sola vez; reproducirlos no tiene costo). Se sirven por partes, como pide Safari.
+const VIDEOS = { '/videos/migue-escucha.mp4': './videos/escucha.mp4', '/videos/migue-habla.mp4': './videos/habla.mp4' };
+const videosListos = new Map();
+async function video(q, r, ruta) {
+  if (!videosListos.has(ruta)) videosListos.set(ruta, readFile(new URL(VIDEOS[ruta], import.meta.url)));
+  const b = await videosListos.get(ruta), m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || '');
+  const base = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=2592000' };
+  if (!m) { r.writeHead(200, { ...base, 'Content-Length': b.length }); return r.end(q.method === 'HEAD' ? undefined : b); }
+  let ini = m[1] ? +m[1] : b.length - +m[2], fin = m[1] && m[2] ? +m[2] : b.length - 1;
+  if (!m[1] && !m[2] || ini < 0 || ini >= b.length || fin < ini) { r.writeHead(416, { 'Content-Range': `bytes */${b.length}` }); return r.end(); }
+  fin = Math.min(fin, b.length - 1);
+  r.writeHead(206, { ...base, 'Content-Range': `bytes ${ini}-${fin}/${b.length}`, 'Content-Length': fin - ini + 1 });
+  return r.end(q.method === 'HEAD' ? undefined : b.subarray(ini, fin + 1));
+}
+const mpListos = new Map();
+async function mpArchivo(ruta) {
+  if (!mpListos.has(ruta)) mpListos.set(ruta, readFile(new URL(MP[ruta][0], import.meta.url)).then(b => ({ b, gz: gzipSync(b, { level: 9 }) })));
+  return mpListos.get(ruta);
+}
 
 export const servidor = createServer(async (q, r) => {
   const ruta = q.url.split('?')[0], leer = q.method === 'GET' || q.method === 'HEAD', enviar = q.method === 'POST';
@@ -200,6 +230,12 @@ export const servidor = createServer(async (q, r) => {
       const html = await readFile(new URL(PAGINAS[ruta], import.meta.url));
       r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
       return r.end(html);
+    }
+    if (leer && Object.hasOwn(VIDEOS, ruta)) return video(q, r, ruta);
+    if (leer && Object.hasOwn(MP, ruta)) {
+      const { b, gz } = await mpArchivo(ruta), comprimir = /\bgzip\b/.test(q.headers['accept-encoding'] || '');
+      r.writeHead(200, { 'Content-Type': MP[ruta][1], 'Cache-Control': 'public, max-age=2592000', 'Vary': 'Accept-Encoding', ...(comprimir && { 'Content-Encoding': 'gzip' }) });
+      return r.end(q.method === 'HEAD' ? undefined : comprimir ? gz : b);
     }
     if (leer && ruta === '/demo') { r.writeHead(301, { Location: '/demo/' }); return r.end(); }
     if (enviar && Object.hasOwn(ENVIAR, ruta)) return json(200, await ENVIAR[ruta](await cuerpo(q, 200_000), q, r));

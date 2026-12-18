@@ -57,6 +57,66 @@ label{display:block;font-size:13.5px;font-weight:700;color:var(--mute);margin:12
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:560px){.mcb{right:14px;bottom:14px;width:58px;height:58px}.mch{right:8px;left:8px;bottom:84px;width:auto;height:calc(100dvh - 100px);max-height:640px}}
 @media print{.mcb,.mch{display:none!important}}
+
+/* vista previa del PDF: una hoja A4 blanca, igual al PDF */
+.pdfv{width:min(900px,calc(100% - 32px));max-width:none;height:calc(100% - 48px);max-height:none;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);overflow:hidden}
+.pdfv[open]{display:flex;flex-direction:column}.pdfv::backdrop{background:rgba(5,12,24,.7)}
+.pdfv header,.pdfv footer{display:flex;align-items:center;gap:10px;padding:14px 18px}.pdfv header{justify-content:space-between;border-bottom:1px solid var(--line)}.pdfv header h3{font-size:18px;margin:0}
+.pdfv header .mcx{background:var(--tint);color:var(--ink)}.pdfv footer{border-top:1px solid var(--line);flex-wrap:wrap}
+.pdfc{flex:1;overflow:auto;background:light-dark(#dfe6f0,#0a1424);padding:20px}#pdfh{overflow:hidden;margin:0 auto;max-width:210mm}
+.hoja-cv{width:210mm;min-height:297mm;background:#fff;color:#212936;font:10pt/1.45 Helvetica,Arial,sans-serif;transform-origin:0 0;box-shadow:0 6px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.hoja-cv header{background:#102646;color:#fff;height:40mm;padding:0 14mm;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;align-items:flex-start;text-align:left;border:0;margin:0;position:static}
+.hoja-cv h2{font:700 24pt/1.1 Helvetica,Arial,sans-serif;margin:0;color:#fff}.hoja-cv header p{color:#7cc8ff;font-weight:700;font-size:12.5pt;margin:4px 0 0}.hoja-cv header i{display:block;width:16mm;height:1.3mm;background:#f4dc00;margin-top:3mm}
+.hc{flex:1;display:grid;grid-template-columns:66mm 1fr}.hc aside{background:#f1f5fb;padding:10mm 10mm 12mm}.hc main{padding:10mm 14mm 12mm 10mm}
+.hoja-cv section+section{margin-top:6mm}.hoja-cv h4{font:700 9.5pt Helvetica,Arial,sans-serif;letter-spacing:.5mm;text-transform:uppercase;color:#102646;margin:0 0 4mm;padding-bottom:1.6mm;background:linear-gradient(#0066ff,#0066ff) 0 100%/10mm .7mm no-repeat,linear-gradient(#d0dae8,#d0dae8) 0 100%/100% .25mm no-repeat}
+.hoja-cv p{margin:0;font-size:10pt}.hoja-cv main section:first-child p{font-size:10.5pt}.hk{font-size:9.5pt;margin-bottom:2.2mm;overflow-wrap:anywhere}.hk small{display:block;font-size:7.5pt;font-weight:700;color:#647082}
+.hoja-cv ul{margin:0;padding:0;list-style:none}.hoja-cv li{font-size:9.5pt;padding-left:4mm;position:relative;margin-bottom:.6mm}.hoja-cv li::before{content:"";position:absolute;left:.3mm;top:1.9mm;width:1.5mm;height:1.5mm;border-radius:50%;background:#0066ff}
+.hi{margin-bottom:3.5mm}.hoja-cv section:has(.hi:last-child)+section{margin-top:2.5mm}.hi b{display:block;font-size:11pt}.hi span{display:block;font-size:9pt;color:#647082}.hi p{margin-top:.8mm}
+@media(max-width:560px){.pdfv{width:100%;height:100%;border-radius:0;border:0}.pdfc{padding:12px}.pdfv footer .btn{flex:1}}
+
+/* entrevista como videollamada: Migue grande y la imagen propia en un recuadro */
+.vc{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/9;max-height:min(58vh,520px);margin:0 0 14px;border-radius:24px;background:linear-gradient(165deg,#1a3d6e,#0b1a2e 72%);color:#fff}
+.vc::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-38%;width:min(560px,80%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(46,177,255,.38),transparent)}
+.vc-mig{position:absolute;inset:6% 0 0;display:flex;justify-content:center;align-items:flex-end}
+.vc .vcm{height:100%;width:auto;aspect-ratio:720/781;background:none;border-radius:0;overflow:visible}.vcm img{transform-origin:50% 100%;animation:respira 5s ease-in-out infinite}
+.vcm.habla img{animation:vchabla .9s ease-in-out infinite}.vcm.oye img{animation:vcasiente 2.6s ease-in-out infinite}.vcm.duda img{animation:vcduda 3s ease-in-out infinite}
+@keyframes vchabla{25%{transform:translateY(-4px) rotate(-.8deg)}50%{transform:translateY(-1px) rotate(.3deg)}75%{transform:translateY(-5px) rotate(.8deg)}}
+@keyframes vcasiente{30%{transform:rotate(1.3deg) translateY(3px)}60%{transform:rotate(-.4deg)}}
+@keyframes vcduda{50%{transform:rotate(-2deg) translateX(-4px)}}
+.vc-pz{position:absolute;left:calc(50% + min(15vw,130px));top:12%;display:flex;gap:6px;padding:10px 14px;border-radius:18px 18px 18px 4px;background:#fff}
+.vc-pz i{width:8px;height:8px;border-radius:50%;background:#0066ff;animation:pulso 1.2s ease-in-out infinite}.vc-pz i:nth-child(2){animation-delay:.2s}.vc-pz i:nth-child(3){animation-delay:.4s}
+.vc-st,.vc-n{position:absolute;left:14px;display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 28px);padding:6px 12px;border-radius:999px;background:rgba(5,12,24,.62);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-st{top:14px}.vc-n{bottom:14px;max-width:calc(100% - 28px - clamp(116px,28%,250px))}.vc-st i{flex:none;width:9px;height:9px;border-radius:50%;background:#f4dc00}#e-mig:has(.oye)~.vc-st i,.vc.habla .vc-st i{animation:pulso 1.2s ease-in-out infinite}
+.vc-yo{position:absolute;right:14px;bottom:14px;width:clamp(110px,26%,240px);aspect-ratio:4/3;overflow:hidden;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:#0a1424;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.vc-yo.graba{border-color:#f4dc00}.vc-yo video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.vc-off{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;color:#a9bbd4;text-align:center;padding:0 6px}.vc-off small{font-size:12px}
+.vc-av{position:absolute;left:6px;right:6px;top:6px;padding:3px 8px;border-radius:10px;background:rgba(5,12,24,.72);font-size:12px;font-weight:600;text-align:center}
+.vc-b{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(5,12,24,.66);color:#fff;cursor:pointer}.vc-b:hover{background:#0066ff}.vc-b:focus-visible{outline:2px solid #f4dc00;outline-offset:2px}
+@media(max-width:560px){.vc{aspect-ratio:4/5;max-height:60vh;border-radius:20px}.vc-yo{width:30%;aspect-ratio:3/4}.vc-pz{left:auto;right:12%;top:16%}}
+.vc.clip{background:#dfe9f7}.vc-mig.vc-clip{inset:0}.vc-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}.vc-v.habla{opacity:0;transition:opacity .25s}.vc-v.habla.on{opacity:1}.vc.clip .vc-pz{box-shadow:0 4px 14px rgba(0,30,80,.25)}
+@media(max-width:560px){.vc.clip{aspect-ratio:1}}
+
+/* cómo practicar: tres tarjetas */
+.modos{border:0;padding:0;margin:18px 0 0;min-width:0}.modos legend{font-weight:600;margin-bottom:10px;padding:0}
+.mds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.md{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px;border:2px solid var(--line);border-radius:18px;cursor:pointer;font-weight:400;transition:border-color .2s,background .2s}
+.md input{position:absolute;opacity:0;pointer-events:none}.md b{font-size:16px}.md span:not(.mdi){font-size:14px}.md small{font-size:12.5px;color:var(--mute);line-height:1.35}
+.mdi{display:grid;place-items:center;width:40px;height:40px;margin-bottom:4px;background:var(--tint);color:#0066ff}
+.md:hover{border-color:#2eb1ff}.md:has(input:checked){border-color:#0066ff;background:color-mix(in srgb,#0066ff 10%,transparent)}.md:has(input:checked) .mdi{background:#0066ff;color:#fff}
+.md:has(input:focus-visible){outline:2px solid #f4dc00;outline-offset:2px}.md.off{opacity:.55;cursor:not-allowed}
+@media(max-width:900px){.mds{grid-template-columns:1fr}.md{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.md .mdi{grid-row:span 3;margin:0}}
+
+/* con cámara: mitad Migue y mitad vos, como una videollamada de dos */
+.vc-a{position:absolute;inset:0}
+.vc.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;aspect-ratio:auto;max-height:none;overflow:visible;border-radius:0;background:none}.vc.dos::before{display:none}
+.vc.dos .vc-a,.vc.dos .vc-yo{position:relative;inset:auto;width:auto;aspect-ratio:4/3;max-height:min(62vh,560px);overflow:hidden;border-radius:22px;box-shadow:none}
+.vc.dos .vc-a{background:linear-gradient(165deg,#1a3d6e,#0b1a2e 72%)}.vc.dos.clip .vc-a{background:#dfe9f7}
+.vc.dos .vc-yo{border:3px solid transparent;background:#0a1424}.vc.dos .vc-yo.graba{border-color:#f4dc00}
+.vc.dos .vc-n{max-width:calc(100% - 28px)}.vc.dos .vc-yo .vc-n{left:12px;bottom:12px;max-width:calc(100% - 70px)}.vc.dos .vc-av{left:12px;right:12px;top:12px;font-size:13.5px;padding:6px 10px}
+.vc.dos .vc-b{right:12px;bottom:12px;width:40px;height:40px}.vc.dos .vc-off small{font-size:14px}.vc.dos .vc-pz{left:auto;right:10%;top:10%}
+.vc-rec{width:9px;height:9px;flex:none;border-radius:50%;background:#e23b3b;animation:pulso 1.2s ease-in-out infinite}
+@media(max-width:560px){.vc.dos{gap:8px}.vc.dos .vc-a,.vc.dos .vc-yo{aspect-ratio:3/4;border-radius:18px}.vc.dos .vc-st,.vc.dos .vc-n{font-size:12px;padding:5px 9px;left:8px}.vc.dos .vc-st{top:8px}.vc.dos .vc-n{bottom:8px}
+ .vc.dos .vc-yo .vc-n{left:8px;bottom:8px;max-width:calc(100% - 56px)}.vc.dos .vc-b{right:8px;bottom:8px;width:36px;height:36px}.vc.dos .vc-av{left:8px;right:8px;top:8px;font-size:12px}.vc.dos .vc-v{object-position:50% 20%}.vc-gt{display:none}}
 </style><script>try{if(matchMedia('(prefers-reduced-motion:reduce)').matches&&localStorage.getItem('empleo-mover')!=='1')document.documentElement.setAttribute('data-calmo','')}catch(e){}new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -534,6 +594,7 @@ html{scrollbar-gutter:stable}.ent{max-width:none}
 <p class="mcn">Respuestas generadas con inteligencia artificial: pueden contener errores. Ante cualquier duda, consultá en la oficina.</p></section>
 <button type="button" class="mcb" id="mcb" aria-label="Abrir el chat de ayuda con Migue" aria-expanded="false" aria-controls="mch" hidden><img class="mca" alt=""><span class="mcx2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
 <dialog class="card dlg" id="dlg" aria-labelledby="dlgt"><h3 class="h3" id="dlgt"></h3><p id="dlgp"></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" type="button" id="dsi"></button><button class="btn ghost" type="button" id="dno"></button></div></dialog>
+<dialog class="pdfv" id="pdfv" aria-labelledby="pdft"><header><h3 id="pdft">Vista previa del PDF</h3><button type="button" class="mcx" id="pdfx" aria-label="Cerrar la vista previa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="pdfc"><div id="pdfh"></div></div><footer><button type="button" class="btn" id="pdfd">Descargar PDF</button><button type="button" class="btn ghost" id="pdfn">Cerrar</button></footer></dialog>
 <dialog class="card dlg" id="dlgc" aria-labelledby="dct"><form id="fcl"><h3 class="h3" id="dct">Cambiar contraseña</h3><label for="k1">Contraseña actual</label><input id="k1" type="password" maxlength="100" autocomplete="current-password" required><label for="k2">Contraseña nueva</label><input id="k2" type="password" maxlength="100" autocomplete="new-password" minlength="8" pattern=".{8,}" placeholder="Mínimo 8 caracteres" required><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn">Cambiar</button><button class="btn ghost" type="button" id="kno">Cancelar</button></div></form></dialog>
 
 <script>
@@ -798,7 +859,7 @@ const CVP=[
  (p,cv)=>`<fieldset class="dias" style="margin-top:16px"><legend>¿Cuándo podés trabajar?</legend>${marca('disp',DISP,cv.disp)}</fieldset><label for="k-c">¿Tenés carnet de conducir?</label><select id="k-c">${elige(CARN,cv.car)}</select>
   <label for="k-d">${cv.pu?'¿Por qué te interesa este puesto?':'¿Qué te gustaría destacar?'} (opcional)</label><textarea id="k-d" maxlength="1000">${esc(cv.dice)}</textarea>${conIA?'<p class="mute" style="font-size:14px;margin-top:14px">Para redactarlo, tus respuestas se envían a un servicio de inteligencia artificial externo, sin tu nombre, DNI ni teléfono. No los incluyas en las respuestas.</p>':''}`,
  (p,cv)=>`<div class="g g2 cvf"><div class="card izq"><div id="prev">${cvPrev(p)}</div>
-  <div class="cvac"><button type="button" class="btn ghost sm" id="dl">Descargar PDF</button><button type="button" class="btn ghost sm" id="cpy">Copiar texto</button>${K.nuevo?'<button type="button" class="btn ghost sm" id="k-ant">Volver al CV anterior</button>':'<button type="button" class="btn ghost sm" id="k-nue">Empezar de cero</button><button type="button" class="btn ghost sm del" id="k-del">Eliminar CV</button>'}</div></div>
+  <div class="cvac"><button type="button" class="btn ghost sm" id="dl">Ver y descargar PDF</button><button type="button" class="btn ghost sm" id="cpy">Copiar texto</button>${K.nuevo?'<button type="button" class="btn ghost sm" id="k-ant">Volver al CV anterior</button>':'<button type="button" class="btn ghost sm" id="k-nue">Empezar de cero</button><button type="button" class="btn ghost sm del" id="k-del">Eliminar CV</button>'}</div></div>
   <form class="card" id="cvf"><h3 class="h3">Editar el CV</h3><label for="c-p">Perfil</label><textarea id="c-p" maxlength="2000">${esc(cv.perfil)}</textarea>
   <div class="ai"><button type="button" class="btn ghost sm" id="aib">${conIA?'Redactar de nuevo con IA':'Redactar de nuevo'}</button>${K.antes?'<button type="button" class="btn ghost sm" id="aiv">Volver a mi texto</button>':''}</div><p class="mute" id="aist" style="font-size:13.5px;margin-top:8px">${conIA?'Usa tus respuestas y una inteligencia artificial externa, que puede equivocarse. Revisá el resultado.':'Usa tus respuestas.'}</p>
   <label>Modificar datos</label><div class="irs">${TEMA.map((t,i)=>`<button type="button" class="btn ghost sm" data-ir="${i}">${t}</button>`).join('')}<button type="button" class="btn ghost sm" id="k-dat" aria-expanded="${!!K.datos}" aria-controls="cdat">Contacto</button></div>
@@ -863,20 +924,50 @@ async function armarCv(){if(busy)return;const p=yo(),antes={perfil:p.cv.perfil,e
   busy=false;if(!session||!yo()||yo().id!==p.id)return}
  const n=yo();n.cv=K.nuevo||cvDe(n);if(j){n.cv.perfil=j.perfil||n.cv.perfil||perfilSimple(n.cv);j.tareas.forEach((t,i)=>{if(t&&n.cv.exp[i])n.cv.exp[i].t=t})}else if(!conIA||!n.cv.perfil)n.cv.perfil=perfilSimple(n.cv);
  if((j||!conIA)&&(antes.perfil||antes.exp.some(x=>x.t.trim())))K.antes=antes;K.paso=FIN;subirCv();pasoCv();if(e)toast(e)}
+// El CV en hoja: los mismos datos arman la vista previa (HTML) y el PDF, así se ven igual.
 // jsPDF va incluido al final del archivo. Dentro de Claude el guardado pasa por 'downloads'; en cualquier otro lado es una descarga normal.
-async function pdf(p){try{
- const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});let y=20;const W=170;
- const line=(t,sz=11,st='normal',col=[15,27,45])=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);for(const l of doc.splitTextToSize(t||'',W)){if(y>280){doc.addPage();y=20}doc.text(l,20,y);y+=sz*.45}};
- const cv=cvDe(p),F=estudios(p),G=[86,100,121];line(p.n,20,'bold');if(cv.pu){y+=2;line(cv.pu,13,'bold',[1,102,255])}y+=2;line(contacto(p),10,'normal',G);
- const sec=t=>{y+=5;line(t,10,'bold',[1,102,255]);y+=1};
- if(cv.perfil.trim()){sec('PERFIL');line(cv.perfil)}
- if(cv.exp.length){sec('EXPERIENCIA');cv.exp.forEach(x=>{line(x.p||'Trabajo',11,'bold');if(lugExp(x))line(lugExp(x),10,'normal',G);if(x.t)line(x.t);y+=2})}
- if(F.length){sec('ESTUDIOS Y CURSOS');F.forEach(x=>{line(x.n,11,'bold');if(x.i)line(x.i,10,'normal',G)})}
- if(cv.hab.length){sec('HABILIDADES');line(cv.hab.join(', '))}
- if(dispon(cv).length){sec('DISPONIBILIDAD');dispon(cv).forEach(x=>line(x))}
- const filename='CV '+p.n.replace(/[^\p{L}\p{N} ]/gu,'').trim()+'.pdf';
+const hojaDe=p=>{const cv=cvDe(p);return{n:p.n||'',pu:cv.pu,perfil:cv.perfil.trim(),
+ con:[['Celular',p.tel],['Correo',p.mail],['Barrio',[p.bar&&p.bar!=='Otro barrio'?p.bar:'','San Miguel de Tucumán'].filter(Boolean).join(', ')],['DNI',p.dni]].filter(x=>x[1]),
+ exp:cv.exp.filter(x=>x.p||x.t).map(x=>({t:x.p||'Trabajo',s:lugExp(x),d:x.t})),est:estudios(p).map(x=>({t:x.n,s:x.i})),
+ hab:cv.hab,disp:cv.disp,car:cv.car&&cv.car!=='No tengo'?cv.car:''}};
+const hojaHtml=p=>{const h=hojaDe(p),sec=(t,c)=>c?`<section><h4>${t}</h4>${c}</section>`:'',it=x=>`<div class="hi"><b>${esc(x.t)}</b>${x.s?`<span>${esc(x.s)}</span>`:''}${x.d?`<p>${esc(x.d)}</p>`:''}</div>`,li=L=>L.length?`<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ return `<div class="hoja-cv"><header><h2>${esc(h.n)}</h2>${h.pu?`<p>${esc(h.pu)}</p>`:''}<i></i></header><div class="hc"><aside>${sec('Contacto',h.con.map(([k,v])=>`<div class="hk"><small>${k}</small>${esc(v)}</div>`).join(''))}${sec('Habilidades',li(h.hab))}${sec('Disponibilidad',li(h.disp))}${sec('Carnet',h.car&&`<p>${esc(h.car)}</p>`)}</aside>
+ <main>${sec('Perfil',h.perfil&&`<p>${esc(h.perfil)}</p>`)}${sec('Experiencia',h.exp.map(it).join(''))}${sec('Estudios y cursos',h.est.map(it).join(''))}</main></div></div>`};
+// el PDF solo trae letras de Europa occidental: lo demás se cambia o se saca
+const latin=t=>String(t||'').replace(/[“”«»]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/[•·]/g,'·').replace(/[^\n\x20-\xff]/g,'');
+function hacerPdf(p){const h=hojaDe(p),doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),ALTO=297,ABAJO=282,LAT=66;
+ const NAVY=[16,38,70],AZUL=[0,102,255],TXT=[33,41,54],GRIS=[100,112,130],FONDO=[241,245,251];
+ const fondo=()=>{doc.setFillColor(...FONDO);doc.rect(0,0,LAT,ALTO,'F')};
+ fondo();doc.setFillColor(...NAVY);doc.rect(0,0,210,40,'F');
+ doc.setFont('helvetica','bold');doc.setTextColor(255,255,255);doc.setFontSize(h.n.length>28?20:24);doc.text(doc.splitTextToSize(latin(h.n),180)[0],14,h.pu?19:23);
+ if(h.pu){doc.setFontSize(12.5);doc.setTextColor(124,200,255);doc.text(doc.splitTextToSize(latin(h.pu),180)[0],14,28)}
+ doc.setFillColor(244,220,0);doc.rect(14,h.pu?33:29,16,1.3,'F');
+ // dos columnas que pasan de página cada una por su lado
+ const L={x:10,w:LAT-20,y:52,pg:1},R={x:LAT+10,w:210-LAT-24,y:52,pg:1};
+ const lugar=(c,alto)=>{doc.setPage(c.pg);if(c.y+alto>ABAJO){c.pg++;if(c.pg>doc.getNumberOfPages()){doc.addPage();fondo()}doc.setPage(c.pg);c.y=18}};
+ const txt=(c,t,{sz=10,st='normal',col=TXT,lh=sz*.42,ant=0}={})=>{doc.setFont('helvetica',st);doc.setFontSize(sz);const ls=doc.splitTextToSize(latin(t),c.w-ant);ls.forEach(l=>{lugar(c,lh);doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col);doc.text(l,c.x+ant,c.y+lh*.75);c.y+=lh})};
+ const tit=(c,t)=>{lugar(c,16);c.y+=c.y>52||c.pg>1?Math.max(2.5,6-(c.g||0)):0;c.g=0;doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(...NAVY);doc.setCharSpace(.5);doc.text(t.toUpperCase(),c.x,c.y+3);doc.setCharSpace(0);c.y+=5.5;
+  doc.setDrawColor(...AZUL);doc.setLineWidth(.7);doc.line(c.x,c.y,c.x+10,c.y);doc.setDrawColor(208,218,232);doc.setLineWidth(.25);doc.line(c.x+10,c.y,c.x+c.w,c.y);c.y+=4};
+ const lista=(c,L)=>L.forEach(x=>{lugar(c,5);doc.setFillColor(...AZUL);doc.circle(c.x+1,c.y+2.6,.75,'F');txt(c,x,{sz:9.5,ant:4,lh:4.6})});
+ if(h.con.length){tit(L,'Contacto');h.con.forEach(([k,v])=>{txt(L,k,{sz:7.5,st:'bold',col:GRIS,lh:3.6});txt(L,v,{sz:9.5,lh:4.4});L.y+=2.2})}
+ if(h.hab.length){tit(L,'Habilidades');lista(L,h.hab)}
+ if(h.disp.length){tit(L,'Disponibilidad');lista(L,h.disp)}
+ if(h.car){tit(L,'Carnet');txt(L,h.car,{sz:9.5,lh:4.6})}
+ const item=x=>{lugar(R,14);txt(R,x.t,{sz:11,st:'bold',lh:5});if(x.s)txt(R,x.s,{sz:9,col:GRIS,lh:4.3});if(x.d){R.y+=.8;txt(R,x.d,{sz:10,lh:4.8})}R.y+=3.5;R.g=3.5};
+ if(h.perfil){tit(R,'Perfil');txt(R,h.perfil,{sz:10.5,lh:5.2})}
+ if(h.exp.length){tit(R,'Experiencia');h.exp.forEach(item)}
+ if(h.est.length){tit(R,'Estudios y cursos');h.est.forEach(item)}
+ const n=doc.getNumberOfPages();if(n>1)for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text(`${latin(h.n)} · página ${i} de ${n}`,196,290,{align:'right'})}
+ return doc}
+async function bajarPdf(p){try{const doc=hacerPdf(p),filename='CV '+p.n.replace(/[^\p{L}\p{N} ]/gu,'').trim()+'.pdf';
  const dl=window.claude&&claude.use?await claude.use('downloads'):null;
  if(dl)await dl.save({filename,data:doc.output('blob')});else doc.save(filename)}catch(e){toast('No se pudo descargar el PDF')}}
+// vista previa: la hoja en tamaño real, achicada para que entre en la pantalla
+let pdfDe=null;
+function pdf(p){pdfDe=p;const d=$('#pdfv');$('#pdfh').innerHTML=hojaHtml(p);d.showModal();ajustarHoja();$('#pdfd').focus()}
+function ajustarHoja(){const w=$('#pdfh'),h=w&&w.firstElementChild;if(!h||!$('#pdfv').open)return;h.style.transform='';const k=Math.min(1,(w.clientWidth-2)/h.offsetWidth);h.style.transform=`scale(${k})`;w.style.height=h.offsetHeight*k+'px'}
+addEventListener('resize',ajustarHoja);
+$('#pdfd').onclick=()=>bajarPdf(pdfDe);$('#pdfn').onclick=$('#pdfx').onclick=()=>$('#pdfv').close();
 
 // ---------- vecino: ofertas
 V.ofertas=()=>{const p=yo(),ab=S.vac.filter(x=>x.cub<x.c);return `<div class="ttl"><div><h1>Ofertas de empresas con convenio</h1><p>Marcá las que te interesan. La oficina revisa tu CV y te deriva si tu perfil encaja.</p></div></div>
@@ -920,11 +1011,20 @@ document.querySelectorAll('.mca').forEach(i=>i.src=MIGUE.normal);
 $('#mcb').onclick=()=>abrirChat(!CH.abierto);$('#mcx').onclick=()=>{abrirChat(false);$('#mcb').focus()};
 $('#mcf').onsubmit=e=>{e.preventDefault();preguntarChat($('#mci').value)};
 $('#mch').addEventListener('keydown',e=>{if(e.key==='Escape'){abrirChat(false);$('#mcb').focus()}});
-const gesto=x=>{const m=$('#e-mig .marco');if(m)m.classList.toggle('habla',!!x)}; // mientras lee la pregunta en voz alta
+const gesto=x=>{const m=$('#e-mig .marco'),t=$('#e-est');if(m)m.classList.toggle('habla',!!x);if(t)t.textContent=x?'Hablando':t.dataset.b;$('.vc')?.classList.toggle('habla',!!x);if(VMIG)hablaClip(!!x)}; // mientras lee la pregunta en voz alta
+// Migue en video en la entrevista: dos clips que empiezan y terminan en la misma pose, así se repiten sin corte (escucha y habla).
+// Se generaron una sola vez con IA a partir de su imagen, sin cambiarle la cara; reproducirlos no cuesta nada. Si no cargan, o con "reducir movimiento", va la imagen.
+let VMIG=null;
+const conClips=()=>/^https?:$/.test(location.protocol)&&!calmo.matches&&!(VMIG&&VMIG.mal);
+function clipsMigue(){if(VMIG)return VMIG;const mk=n=>{const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'auto',src:'videos/migue-'+n+'.mp4'});v.className='vc-v '+n;v.setAttribute('aria-hidden','true');v.onerror=()=>{VMIG.mal=true;if(E&&$('#e-mig.vc-clip'))pintar()};return v};
+ return VMIG={escucha:mk('escucha'),habla:mk('habla'),mal:false}}
+function hablaClip(on){const h=VMIG.habla;if(on===h.classList.contains('on'))return;h.classList.toggle('on',on);if(on){h.currentTime=0;h.play().catch(()=>{})}else setTimeout(()=>{if(!h.classList.contains('on'))h.pause()},300)}
+function ponerClips(){const z=$('#e-mig.vc-clip');if(!VMIG)return;if(!z){VMIG.escucha.pause();VMIG.habla.pause();return}
+ z.prepend(VMIG.escucha,VMIG.habla);VMIG.escucha.play().catch(()=>{});hablaClip(dicho==='habla')}
 const SEG_MAX=90,MIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
 const GUION=['¡Hola! Gracias por venir. Contame de vos: ¿qué sabés hacer?','¿Qué trabajos o prácticas hiciste? También cuentan los trabajos temporarios y los cursos.','Contame un problema que tuviste trabajando y cómo lo resolviste.','Última: ¿por qué tendríamos que elegirte para este puesto?'];
 let E=null,grab=null;
-const nuevaPrac=puesto=>({id:session.id,paso:'inicio',puesto:puesto||'',charla:[],preg:'',ia:null,total:GUION.length,txt:'',voz:null,url:null,est:''});
+const nuevaPrac=puesto=>({id:session.id,paso:'inicio',puesto:puesto||'',modo:'',charla:[],preg:'',ia:null,total:GUION.length,txt:'',voz:null,url:null,est:'',cam:false,vis:visNueva(),usoCam:false});
 const pedir=(r,o)=>api('entrevista/'+r,o);
 const cvPrac=p=>{const cv=cvDe(p);return{perfil:cv.perfil,cursos:formac(p).map(x=>x.n),habilidades:cv.hab,experiencia:cv.exp.map(x=>({puesto:x.p,tareas:x.t}))}};
 // la voz de Migue la arma el servidor; si no puede, lee la voz del dispositivo
@@ -961,13 +1061,106 @@ function medir(m){const N=320,db=[];for(let i=0;i+N<=m.length;i+=N){let s=0;for(
  return{seg,pausas,larga:larga*.02,vol:alto,tono}}
 const palabras=t=>(t.match(/[\p{L}\p{N}]+/gu)||[]).length;
 
-async function grabar(){const e=E;callar();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){toast(x&&x.name==='NotAllowedError'?'Para grabar tenés que permitir el micrófono. También podés escribir.':'No encontré un micrófono. Podés escribir tu respuesta.');return}
+// ---------- entrevista con cámara, como una videollamada
+// La imagen se analiza en el navegador (MediaPipe, servido por nuestro servidor en mp/): no sale del dispositivo, no se manda a la IA y no se graba.
+// Mide solo lo que se ve mientras la persona responde grabando: si mira a la cámara, encuadre, distancia, luz, cuánto se mueve, si acompaña con las manos y si se toca la cara;
+// además, si asiente mientras Migue pregunta en voz alta y si sonríe al empezar la primera respuesta (el gesto de la boca, no lo que siente). No evalúa emociones ni personalidad.
+const puedeCam=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.WebAssembly&&/^https?:$/.test(location.protocol));
+const visNueva=()=>({n:0,sin:0,mira:0,centro:0,cerca:0,lejos:0,luz:[],mov:0,movN:0,ult:null,hN:0,hVis:0,hMov:0,hMovN:0,toques:0,seg:0,escN:0,nods:0,saludo:false,sonrisa:false});
+let CAM=null,mpCarga=null;
+function cargarMP(){return mpCarga||(mpCarga=(async()=>{const {FilesetResolver,FaceLandmarker,HandLandmarker}=await import(new URL('mp/vision_bundle.mjs',location.href).href);
+ const fs=await FilesetResolver.forVisionTasks(new URL('mp',location.href).href),u=n=>new URL('mp/'+n,location.href).href;
+ const crear=async(T,o)=>{try{return await T.createFromOptions(fs,{...o,baseOptions:{...o.baseOptions,delegate:'GPU'}})}catch(x){return await T.createFromOptions(fs,{...o,baseOptions:{...o.baseOptions,delegate:'CPU'}})}};
+ const cara=await crear(FaceLandmarker,{baseOptions:{modelAssetPath:u('face_landmarker.task')},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true});
+ const manos=await crear(HandLandmarker,{baseOptions:{modelAssetPath:u('hand_landmarker.task')},runningMode:'VIDEO',numHands:2}).catch(()=>null); // sin manos, sigue con la cara
+ return{cara,manos}})().catch(x=>{mpCarga=null;throw x}))}
+const VID={facingMode:'user',width:{ideal:640},height:{ideal:480}};
+// Algunos navegadores (Safari del iPhone, por ejemplo) cortan la cámara cuando se pide el micrófono aparte: por eso, con la cámara prendida,
+// al grabar se pide micrófono y cámara juntos y la imagen pasa a la nueva sin cortar la medición. Si la cámara se corta igual, se vuelve a pedir.
+function usarVideo(st){const c=CAM,viejo=c.st;c.st=new MediaStream(st.getVideoTracks());c.v.srcObject=c.st;c.v.play().catch(()=>{});
+ const p=$('#e-vid');if(p){p.srcObject=c.st;p.play().catch(()=>{})}vigilar();if(viejo!==c.st)viejo.getTracks().forEach(t=>t.stop())}
+function vigilar(){const c=CAM,t=c&&c.st.getVideoTracks()[0];if(!t)return;t.onended=()=>{if(CAM!==c||c.st.getVideoTracks()[0]!==t)return;
+ if((c.rep=(c.rep||0)+1)>3){const e=c.e;apagarCam();e.cam=false;toast('Se cortó la cámara. Podés volver a prenderla desde el recuadro.');if(E===e)pintar();return}
+ navigator.mediaDevices.getUserMedia({video:VID}).then(st=>{if(CAM===c)usarVideo(st);else st.getTracks().forEach(x=>x.stop())},()=>{})}}
+async function prenderCam(e){if(CAM)return true;let st;
+ try{st=await navigator.mediaDevices.getUserMedia({video:VID,audio:false})}
+ catch(x){e.cam=false;toast(x&&x.name==='NotAllowedError'?'Para usar la cámara tenés que permitirla. Podés seguir sin cámara.':'No encontré una cámara. Seguís sin cámara.');return false}
+ if(E!==e||e.paso!=='charla'||!e.cam){st.getTracks().forEach(t=>t.stop());return false}
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=st;v.play().catch(()=>{}); // un video propio para medir, aunque la pantalla se redibuje
+ const cv=document.createElement('canvas');cv.width=32;cv.height=24;
+ CAM={e,st,v,cv,lm:null,estado:'carga',hist:[],luz:128,t:0,k:0,manos:[],tq:0,sm:0,alts:[]};e.usoCam=true;
+ cargarMP().then(lm=>{if(CAM&&CAM.st===st){CAM.lm=lm;CAM.estado='ok'}},()=>{if(CAM&&CAM.st===st)CAM.estado='sin'});
+ vigilar();mirar();return true}
+function apagarCam(){if(!CAM)return;clearTimeout(CAM.to);CAM.st.getTracks().forEach(t=>t.stop());CAM.v.srcObject=null;CAM=null}
+// rasgos de una cara: caja, centro y si mira a la cámara (cabeza de frente y ojos sin desviarse)
+function rasgos(f){const L=f.l;let x0=1,x1=0,y0=1,y1=0;for(const p of L){if(p.x<x0)x0=p.x;if(p.x>x1)x1=p.x;if(p.y<y0)y0=p.y;if(p.y>y1)y1=p.y}
+ const w=x1-x0,cx=(x0+x1)/2,cy=(y0+y1)/2,gir=(L[1].x-cx)/w,alt=(L[1].y-L[10].y)/((L[152].y-L[10].y)||1),b={};
+ for(const c of f.b?f.b.categories:[])b[c.categoryName]=c.score;
+ const ojo=Math.max(...['Out','In','Up','Down'].flatMap(k=>[b['eyeLook'+k+'Left']||0,b['eyeLook'+k+'Right']||0])),parpadea=Math.min(b.eyeBlinkLeft||0,b.eyeBlinkRight||0)>.5;
+ const m=f.m&&f.m.data,pit=m?Math.atan2(m[6],m[10])*57.3:alt*60; // inclinación de la cabeza, en grados
+ return{w,cx,cy,x0,x1,y0,y1,pit,son:Math.min(b.mouthSmileLeft||0,b.mouthSmileRight||0),mira:Math.abs(gir)<.12&&alt>.45&&alt<.72&&(ojo<.55||parpadea),centro:Math.abs(cx-.5)<.18&&Math.abs(cy-.48)<.2}}
+function mirar(){const c=CAM;if(!c)return;if(location.hash!=='#entrevista'||E!==c.e){apagarCam();return}c.to=setTimeout(mirar,125);
+ if(document.hidden||c.v.readyState<2)return;const ahora=performance.now(),e=c.e,va=e.est==='graba'&&c.lm,v=e.vis;
+ if(c.k++%8===0){const g=c.cv.getContext('2d',{willReadFrequently:true});g.drawImage(c.v,0,0,32,24);const d=g.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;c.luz=s/(d.length/4);if(va)v.luz.push(c.luz)}
+ if(!c.lm||ahora<=c.t)return aviso2(c);let f=null;
+ try{const R=c.lm.cara.detectForVideo(c.v,ahora);c.t=ahora;if(R.faceLandmarks&&R.faceLandmarks[0])f=rasgos({l:R.faceLandmarks[0],b:R.faceBlendshapes&&R.faceBlendshapes[0],m:R.facialTransformationMatrixes&&R.facialTransformationMatrixes[0]})}catch(x){return}
+ const conManos=c.lm.manos&&va&&c.k%2===0; // las manos cada dos cuadros, para no cargar el celular
+ if(conManos)try{c.manos=c.lm.manos.detectForVideo(c.v,ahora).landmarks||[]}catch(x){c.manos=[]}
+ c.hist.push(f);if(c.hist.length>12)c.hist.shift();
+ if(f)c.cara={...f,t:Date.now()};
+ if(va){v.n++;v.seg+=.125;if(!f){if(!c.tapa)v.sin++;v.ult=null}else{if(f.mira)v.mira++;if(f.centro)v.centro++;if(f.w>.55)v.cerca++;if(f.w<.17)v.lejos++;if(v.ult){v.mov+=Math.hypot(f.cx-v.ult.cx,f.cy-v.ult.cy)/f.w;v.movN++}v.ult=f}
+  if(conManos)gestosManos(c,v,f);
+  // sonrisa: solo en los primeros 4 segundos de la primera respuesta
+  if(v.primera&&Date.now()-v.ini<4000){v.saludo=true;if(f&&f.son>.4){if(++c.sm>=3)v.sonrisa=true}else c.sm=0}}
+ // asentir: mientras Migue lee la pregunta en voz alta, la cabeza baja y vuelve a subir (más de 4,5 grados)
+ if(f&&!va&&dicho==='habla'){v.escN++;const A=c.alts;A.push(f.pit);if(A.length>16)A.shift();const mx=Math.max(...A);if(A.length>4&&mx-A[0]>4.5&&mx-A.at(-1)>4.5){v.nods++;c.alts=[]}}else if(dicho!=='habla')c.alts=[];
+ aviso2(c)}
+// manos: si se ven y se mueven al hablar, y si tocan la cara o el pelo (puntas de los dedos sobre la cara o la cabeza, con margen arriba y a los costados para el pelo)
+function gestosManos(c,v,f){const M=c.manos,k=f||(c.cara&&Date.now()-c.cara.t<1500?c.cara:null);v.hN++;if(M.length){v.hVis++;const p=M[0][0];if(c.mu&&f){v.hMov+=Math.hypot(p.x-c.mu.x,p.y-c.mu.y)/f.w;v.hMovN++}c.mu=p}else c.mu=null;
+ const toca=!!k&&M.some(h=>[4,8,12,16,20].some(i=>{const q=h[i];return q.x>k.x0-k.w*.3&&q.x<k.x1+k.w*.3&&q.y>k.y0-k.w*.6&&q.y<k.y1+k.w*.1}));
+ c.tapa=toca&&!f; // la mano tapa la cara: no cuenta como salir de la imagen
+ if(toca){if(++c.tq===2)v.toques++}else c.tq=0}
+// consejo en vivo sobre el recuadro propio, solo para lo que se arregla en el momento
+function aviso2(c){const a=$('#e-av');if(!a)return;let t='';
+ if(c.estado==='carga')t='Preparando la cámara…';
+ else if(c.estado==='ok'&&c.hist.length>=8){const H=c.hist.filter(Boolean),m=H.length?H.map(x=>x.w).sort((x,y)=>x-y)[H.length>>1]:0;
+  t=H.length<c.hist.length*.3?'No te veo':m<.17?'Acercate un poco':m>.55?'Alejate un poco':c.luz<55?'Hay poca luz':''}
+ else if(c.luz<55)t='Hay poca luz';
+ if(a.textContent!==t)a.textContent=t;a.hidden=!t}
+const CAMICO=on=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/>${on?'':'<path d="M2 2l20 20"/>'}</svg>`;
+// Migue grande, como en una videollamada, y la imagen propia en un recuadro chico
+function escena(e){const st=e.est==='piensa'?'duda':e.est==='graba'||e.est==='oye'?'oye':'',L={duda:'Pensando',oye:'Te escucha','':'Espera tu respuesta'};
+ const clip=conClips();if(clip)clipsMigue();
+ const dos=e.modo==='camara';
+ return `<div class="vc${clip?' clip':''}${dos?' dos':''}"><div class="vc-a"><div class="vc-mig${clip?' vc-clip':''}" id="e-mig">${clip?'':marco('entrevista','vcm '+st)}${st==='duda'?'<span class="vc-pz" aria-hidden="true"><i></i><i></i><i></i></span>':''}</div>
+ <span class="vc-st"><i></i><span id="e-est" data-b="${L[st]}">${L[st]}</span></span><span class="vc-n">Migue · ${esc(e.puesto)}</span></div>
+ ${dos?`<div class="vc-yo${e.est==='graba'?' graba':''}">${CAM?'<video id="e-vid" muted playsinline autoplay></video>':`<span class="vc-off">${CAMICO(0)}<small>${e.cam&&puedeCam()?'Prendiendo la cámara…':'Cámara apagada'}</small></span>`}<span class="vc-av" id="e-av" hidden></span><span class="vc-n">${e.est==='graba'?'<i class="vc-rec"></i><span class="vc-gt">Grabando · </span>':''}Vos</span>
+ ${puedeCam()?`<button type="button" class="vc-b" id="e-cam" aria-label="${CAM?'Apagar la cámara':'Prender la cámara'}" title="${CAM?'Apagar la cámara':'Prender la cámara'}">${CAMICO(!!CAM)}</button>`:''}</div>`:''}</div>`}
+function comoTeViste(e){const v=e.vis;if(!e.usoCam)return'';const tit='<h3 class="h3">Cómo te viste en cámara</h3>';
+ if(v.n<24)return `<div class="card">${tit}<p class="mute">Para darte consejos de cámara, respondé al menos una pregunta grabando con la cámara prendida.</p></div>`;
+ const R=[],f=(n,d,ok,c)=>R.push(`<div class="row"><div><b>${n}</b><br><span class="mute" style="font-size:14.5px">${d}. ${c}</span></div><span class="pill ${ok?'ok':'wa'}">${ok?'Bien':'Para practicar'}</span></div>`);
+ const con=Math.max(v.n-v.sin,1),pc=x=>Math.round(x/con*100),fuera=v.sin/v.n,mi=pc(v.mira),ce=pc(v.centro),luz=v.luz.length?v.luz.reduce((a,b)=>a+b,0)/v.luz.length:128,mov=v.movN?v.mov/v.movN*8:0;
+ f('Mirada a la cámara',`${mi}% del tiempo`,mi>=60,mi>=60?'Mirar a la cámara es como mirar a los ojos de quien te entrevista.':'Cuando hablás, mirá a la cámara y no a la pantalla. Ayuda poner la ventana cerca de la cámara.');
+ f('Encuadre',fuera>.2?'Por momentos saliste de la imagen':ce>=70?'Tu cara quedó en el centro de la imagen':'Tu cara quedó hacia un costado',fuera<=.2&&ce>=70,fuera<=.2&&ce>=70?'Así se te ve bien.':'Poné la cámara a la altura de los ojos y quedate en el centro.');
+ const cerca=v.cerca/con>.3,lejos=v.lejos/con>.3;f('Distancia',cerca?'Muy cerca de la cámara':lejos?'Lejos de la cámara':'Buena distancia',!cerca&&!lejos,cerca?'Alejate un poco: que se vean tu cara y tus hombros.':lejos?'Acercate un poco para que se vea bien tu cara.':'Se ven bien tu cara y tus hombros.');
+ f('Luz',luz<60?'La imagen se vio oscura':'La imagen se vio con buena luz',luz>=60,luz<60?'Ponete de frente a una ventana o una lámpara, no de espaldas.':'Mantenela así.');
+ f('Movimiento',mov>.3?'Te moviste bastante':'Te mantuviste en una posición estable',mov<=.3,mov>.3?'Buscá una posición cómoda y apoyá la espalda antes de empezar.':'Transmite calma.');
+ // gestos de manos y cara
+ if(v.hN>=12){const vis=v.hVis/v.hN,mm=v.hMovN?v.hMov/v.hMovN*4:0;
+  f('Manos',vis<.15?'Tus manos casi no se vieron':mm>1.2?'Moviste mucho las manos':'Acompañaste lo que decías con las manos',vis>=.15&&mm<=1.2,vis<.15?'Si te sale natural, usalas a la altura del pecho para marcar las ideas importantes.':mm>1.2?'Usalas para marcar las ideas importantes y después dejalas quietas.':'Ayuda a explicar y a transmitir seguridad.');
+  const pm=v.toques/Math.max(v.seg/60,.5);f('Tocarte la cara o el pelo',v.toques?`${v.toques} ${v.toques===1?'vez':'veces'}`:'No te tocaste la cara',pm<=2,pm<=2?'Bien: las manos lejos de la cara se ven más seguras.':'Tratá de no tocarte la cara, el pelo ni la boca mientras hablás. Ayuda apoyar las manos sobre la mesa.')}
+ if(v.escN>=40)f('Asentir al escuchar',v.nods?`Asentiste ${v.nods===1?'una vez':v.nods+' veces'} mientras Migue preguntaba`:'No asentiste mientras Migue preguntaba',v.nods>0,v.nods?'Muestra que escuchás con atención.':'Asentí con la cabeza mientras te hacen la pregunta: muestra que escuchás.');
+ if(v.saludo)f('Sonrisa al empezar',v.sonrisa?'Sonreíste al empezar a responder':'No sonreíste al empezar',v.sonrisa,v.sonrisa?'Ayuda a generar un buen clima desde el principio.':'Probá empezar la primera respuesta con una sonrisa: ayuda a arrancar bien.');
+ return `<div class="card">${tit}${rg(R)}<p class="mute" style="font-size:13.5px;margin-top:10px">Son medidas aproximadas, tomadas solo mientras grababas y, para asentir, mientras Migue leía la pregunta en voz alta. La imagen no salió de tu dispositivo y no se grabó. Se miran los gestos, no lo que sentís: no se evalúan tus emociones ni tu forma de ser.</p></div>`}
+
+async function grabar(){const e=E;callar();let st;try{const conCam=!!CAM;st=conCam?await navigator.mediaDevices.getUserMedia({audio:true,video:VID}).catch(()=>navigator.mediaDevices.getUserMedia({audio:true})):await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){toast(x&&x.name==='NotAllowedError'?'Para grabar tenés que permitir el micrófono. También podés escribir.':'No encontré un micrófono. Podés escribir tu respuesta.');return}
  if(E!==e||!$('#e-mic')||grab){st.getTracks().forEach(t=>t.stop());return}
- const r=new MediaRecorder(st),P=[],g=grab={r,st,t0:Date.now(),ok:true};r.ondataavailable=x=>{if(x.data.size)P.push(x.data)};
- r.onstop=()=>{clearInterval(g.iv);st.getTracks().forEach(t=>t.stop());grab=null;if(g.ok&&E===e)oir(e,new Blob(P,{type:r.mimeType}))};
+ if(st.getVideoTracks().length){if(CAM)usarVideo(st);else st.getVideoTracks().forEach(t=>t.stop())}
+ const au=new MediaStream(st.getAudioTracks()),r=new MediaRecorder(au),P=[],g=grab={r,st:au,t0:Date.now(),ok:true};r.ondataavailable=x=>{if(x.data.size)P.push(x.data)};
+ r.onstop=()=>{clearInterval(g.iv);au.getTracks().forEach(t=>t.stop());grab=null;if(g.ok&&E===e)oir(e,new Blob(P,{type:r.mimeType}))};
  g.iv=setInterval(()=>{const s=Math.floor((Date.now()-g.t0)/1000),c=$('#e-seg');if(c)c.textContent=`${s} de ${SEG_MAX} segundos`;if(s>=SEG_MAX)r.stop()},250);
- r.start();e.est='graba';pintar()}
-const cortar=()=>{callar();if(grab){grab.ok=false;if(grab.r.state!=='inactive')grab.r.stop()}};
+ r.start();e.vis.ini=Date.now();e.vis.primera=van(e)===0;e.est='graba';pintar()}
+const cortar=()=>{callar();apagarCam();if(grab){grab.ok=false;if(grab.r.state!=='inactive')grab.r.stop()}};
 async function oir(e,blob){e.est='oye';pintar();let aviso='';
  try{const m=await aMuestras(blob),v=medir(m);if(!v)aviso='No se escuchó tu voz. Probá de nuevo, más cerca del micrófono.';
   else{if(e.url)URL.revokeObjectURL(e.url);e.url=URL.createObjectURL(blob);e.voz=v;e.txt='';
@@ -996,26 +1189,33 @@ function comoHablo(e){const L=e.charla.map(x=>x.v).filter(Boolean);if(!L.length)
  const bajo=pr('vol')<-38;f('Volumen',bajo?'Se escuchó bajo':'Se escuchó claro',!bajo,bajo?'Hablá un poco más fuerte o acercate al micrófono.':'Mantenelo así.');
  return `<div class="card"><h3 class="h3">Cómo hablaste</h3>${rg(R)}<p class="mute" style="font-size:13.5px;margin-top:10px">Son medidas aproximadas y dependen del micrófono. Tu tonada y tu forma de ser no se evalúan.</p></div>`}
 
+// cómo practicar: la persona elige; cámara y micrófono se piden recién al empezar, y solo los de la forma elegida
+const MODOS=[['escrito','Por escrito','Respondés escribiendo.','Te devuelve cómo respondiste.','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'],
+ ['oral','Hablando','Respondés grabando un audio.','Además, cómo hablaste: duración, pausas y volumen.','<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'],
+ ['camara','Con cámara','Como una videollamada: hablás y te ves.','Además, cómo te viste: mirada, gestos y luz. La imagen no sale de tu dispositivo.','<path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/>']];
+const modoNo=m=>m==='escrito'?'':!puedeGrabar()?'Tu navegador no permite grabar audio.':m==='camara'&&!puedeCam()?'Tu navegador no permite usar la cámara.':'';
+const modos=e=>`<fieldset class="modos"><legend>¿Cómo querés practicar?</legend><div class="mds">${MODOS.map(([k,t,a,b,ic])=>{const no=modoNo(k);return `<label class="md${no?' off':''}"><input type="radio" name="e-modo" value="${k}"${e.modo===k&&!no?' checked':''}${no?' disabled':''}><span class="mdi hoja"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><b>${t}</b><span>${no||a}</span>${no?'':`<small>${b}</small>`}</label>`}).join('')}</div></fieldset>`;
 const burb=(t,mia,x='')=>`<div class="bu${mia?' mia':''}"><div><p>${t}</p>${x}</div></div>`;
 const PASOS={
  inicio:e=>{const p=yo(),o=opPuestos(p,e.puesto);
-  return `<div class="card ent hola">${marco('entrevista','gde')}<div><div><div><h3 class="h3 tmig">Hola, soy Migue</h3><p class="mute">Hago de quien te entrevista y te hago ${e.total} preguntas. Contestás con un audio o por escrito y al final te digo cómo te fue.</p></div></div>
+  return `<div class="card ent hola">${marco('entrevista','gde')}<div><div><div><h3 class="h3 tmig">Hola, soy Migue</h3><p class="mute">Hago de quien te entrevista y te hago ${e.total} preguntas. Elegís si contestás por escrito, hablando o con cámara, y al final te digo cómo te fue.</p></div></div>
   <label for="e-p">¿Para qué puesto querés practicar?</label><select id="e-p">${o.html}</select>
   <div id="e-ob"${o.otro?'':' hidden'}><label for="e-o">¿Cuál?</label><input id="e-o" maxlength="80" autocomplete="off" value="${o.otro?esc(e.puesto):''}"></div>
+  ${modos(e)}
   <p class="mute" style="font-size:14px;margin-top:16px">Es para practicar: no lo ven la oficina ni las empresas. ${e.ia?'Para entenderte, tus respuestas, tus audios y lo que cargaste en tu CV sobre estudios y trabajo se mandan a un servicio de inteligencia artificial externo, sin tu nombre, DNI ni teléfono. No guardamos los audios. No digas tu nombre ni otros datos personales.':'Tus audios no salen de este dispositivo y no se guardan.'}</p>
   ${e.ia===false?'<p class="aviso" style="margin:14px 0 0">Migue todavía no está conectado a la IA: hace preguntas fijas y al final comenta cómo hablaste, no lo que dijiste.</p>':''}
   <button class="btn" type="button" id="e-ini" style="margin-top:18px"${e.ia===null?' disabled':''}>Empezar</button></div></div>`},
- charla:e=>`<div class="card ent"><div class="mig"><span id="e-mig">${marco('entrevistaC','med'+(e.est==='piensa'?' duda':e.est?' oye':''))}</span><div><b>${esc(e.puesto)}</b><br><span class="mute">Pregunta ${Math.min(van(e)+1,e.total)} de ${e.total} · ${e.est==='piensa'?'Migue está pensando':e.est?'Migue te escucha':'Migue espera tu respuesta'}</span></div></div>
+ charla:e=>`<div class="card ent"><button class="btn ghost sm" type="button" id="e-vol" style="margin-bottom:12px"><span aria-hidden="true">←</span> Elegir otra forma de practicar</button>${escena(e)}<p class="mute" style="margin:0 0 6px">Pregunta ${Math.min(van(e)+1,e.total)} de ${e.total}</p>
   <div class="ch" aria-live="polite">${e.charla.map(x=>burb(esc(x.p))+burb(x.r?esc(x.r):'Respuesta en audio · '+Math.round(x.v.seg)+' segundos',1)).join('')}${e.est==='piensa'?burb('Pensando la próxima pregunta…'):burb(esc(e.preg),0,e.ia||window.speechSynthesis?'<button class="btn ghost sm" type="button" id="e-voz">Escuchar la pregunta</button>':'')}</div>
   ${e.est==='piensa'?'':e.est==='graba'?`<div class="gra"><span class="rec"></span><b>Grabando</b><span id="e-seg" class="mute">0 de ${SEG_MAX} segundos</span><button class="btn rojo" type="button" id="e-stop">Terminar de grabar</button></div>`:e.est==='oye'?'<p class="mute" style="padding:14px 0">Escuchando tu respuesta…</p>':`
   ${e.url?`<audio controls src="${e.url}" style="width:100%;margin-top:14px"></audio>`:''}
-  <label for="e-txt">${e.voz?(e.ia?'Esto es lo que entendí. Corregilo si hace falta.':'Ya está tu audio. Si querés, sumá algo por escrito.'):puedeGrabar()?'Tu respuesta, con un audio o por escrito':'Tu respuesta'}</label><textarea id="e-txt" maxlength="2500">${esc(e.txt)}</textarea>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">${puedeGrabar()?`<button class="btn ${e.voz?'ghost':'yel'}" type="button" id="e-mic">${MIC}${e.voz?'Grabar de nuevo':'Grabar'}</button>`:''}<button class="btn" type="button" id="e-env">Enviar</button>${e.charla.length?'<button class="btn ghost" type="button" id="e-fin">Terminar acá</button>':''}</div>`}</div>`,
+  <label for="e-txt">${e.voz?(e.ia?'Esto es lo que entendí. Corregilo si hace falta.':'Ya está tu audio. Si querés, sumá algo por escrito.'):e.modo!=='escrito'&&puedeGrabar()?'Grabá tu respuesta. Si preferís, también podés escribirla':'Tu respuesta'}</label><textarea id="e-txt" maxlength="2500">${esc(e.txt)}</textarea>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">${e.modo!=='escrito'&&puedeGrabar()?`<button class="btn ${e.voz?'ghost':'yel'}" type="button" id="e-mic">${MIC}${e.voz?'Grabar de nuevo':'Grabar'}</button>`:''}<button class="btn" type="button" id="e-env">Enviar</button>${e.charla.length?'<button class="btn ghost" type="button" id="e-fin">Terminar acá</button>':''}</div>`}</div>`,
  cierre:e=>{if(e.est)return `<div class="card ent mig">${marco('entrevistaC','med duda')}<b>Estoy repasando tus respuestas…</b></div>`;const d=e.dev,li=L=>`<ul class="li">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
   return `<div class="g"><div class="card mig">${marco('entrevistaC','med')}<div><h3 class="h3 tmig">¡Terminaste la práctica!</h3><p class="mute">${e.err?'No pude armar la devolución completa.':d||e.charla.some(x=>x.v)?'Te cuento cómo te fue.':'Repasá estos consejos antes de la entrevista real.'}</p></div></div>${e.err?`<div class="card"><p>${esc(e.err)}</p><button class="btn sm" type="button" id="e-re" style="margin-top:12px">Pedir la devolución de nuevo</button></div>`:''}
   ${d?`<div class="g g2">${d.bien.length?`<div class="card"><h3 class="h3">Lo que hiciste bien</h3>${li(d.bien)}</div>`:''}${d.mejorar.length?`<div class="card"><h3 class="h3">Para mejorar</h3>${li(d.mejorar)}</div>`:''}</div>
   ${d.ejemplo?`<div class="card"><h3 class="h3">Una respuesta mejor armada</h3><p class="mute">${esc(d.ejemplo.pregunta)}</p><p style="margin-top:8px">${esc(d.ejemplo.respuesta)}</p><p class="mute" style="font-size:13.5px;margin-top:10px">Usala de guía y decila con tus palabras. Lo que está entre corchetes completalo vos.</p></div>`:''}`:''}
-  ${comoHablo(e)}${d?'':`<div class="card"><h3 class="h3">Para la entrevista real</h3>${li(['Contá un ejemplo concreto: qué había que hacer, qué hiciste y cómo salió.','Averiguá antes a qué se dedica la empresa.','Llevá tu CV impreso y llegá 10 minutos antes.','Prepará una pregunta para hacer al final.'])}</div>`}
+  ${comoHablo(e)}${comoTeViste(e)}${d?'':`<div class="card"><h3 class="h3">Para la entrevista real</h3>${li(['Contá un ejemplo concreto: qué había que hacer, qué hiciste y cómo salió.','Averiguá antes a qué se dedica la empresa.','Llevá tu CV impreso y llegá 10 minutos antes.','Prepará una pregunta para hacer al final.'])}</div>`}
   <div><button class="btn" type="button" id="e-otra">Practicar de nuevo</button></div>${d?'<p class="mute" style="font-size:13.5px">La devolución la escribe una inteligencia artificial y puede equivocarse.</p>':''}</div>`}
 };
 V.entrevista=()=>{if(!E||E.id!==session.id)E=nuevaPrac(cvDe(yo()).pu||(yo().cs.length?oficioDe(yo().cs[0].id):''));return '<div class="ttl"><div><h1>Practicá tu entrevista</h1><p>Ensayá antes de la entrevista real, las veces que quieras.</p></div></div><div id="ent"></div>'};
@@ -1023,10 +1223,16 @@ A.entrevista=()=>{pintar();const e=E;if(e.ia===null)pedir('estado').then(x=>{e.i
 function pintar(){const c=$('#ent');if(!c)return;const e=E;c.innerHTML=PASOS[e.paso](e);if(e.paso==='charla'&&!e.est)prevoz(e,e.preg);const on=(id,fn)=>{const b=$('#'+id);if(b)b.onclick=fn};
  if($('#e-p')){const s=$('#e-p');s.onchange=()=>$('#e-ob').hidden=s.value!=='otro'}
  if($('#e-txt'))$('#e-txt').oninput=x=>e.txt=x.target.value;
- on('e-ini',()=>{const s=$('#e-p').value,p=s==='otro'?$('#e-o').value.trim():s;if(!p){toast('Escribí el puesto');$('#e-o').focus();return}Object.assign(e,{puesto:p,paso:'charla',preg:GUION[0]});pintar();window.scrollTo(0,0)});
+ document.querySelectorAll('[name="e-modo"]').forEach(x=>x.onchange=()=>{e.modo=x.value;aviso($('.modos'),'')});
+ on('e-ini',()=>{const s=$('#e-p').value,p=s==='otro'?$('#e-o').value.trim():s;if(!p){toast('Escribí el puesto');$('#e-o').focus();return}const m=($('[name="e-modo"]:checked')||{}).value;if(!m){aviso($('.modos'),'Elegí cómo querés practicar.');$('.modos').scrollIntoView({block:'center',behavior:suave()});return}
+ Object.assign(e,{puesto:p,modo:m,paso:'charla',preg:GUION[0],cam:m==='camara'});pintar();window.scrollTo(0,0);if(e.cam)prenderCam(e).then(()=>{if(E===e)pintar()})});
+ on('e-cam',()=>{if(CAM){apagarCam();e.cam=false;pintar()}else{e.cam=true;pintar();prenderCam(e).then(()=>{if(E===e)pintar()})}});
+ ponerClips();const vid=$('#e-vid');if(vid&&CAM){vid.srcObject=CAM.st;vid.play().catch(()=>{});aviso2(CAM)}
  on('e-voz',()=>dicho?callar():decir(e.preg));if(dicho)boton(dicho);on('e-mic',grabar);on('e-stop',()=>{if(grab&&grab.r.state!=='inactive')grab.r.stop()});on('e-env',enviar);on('e-fin',cierre);on('e-re',cierre);
- on('e-otra',()=>{E=nuevaPrac(e.puesto);E.ia=e.ia;E.total=e.total;pintar();window.scrollTo(0,0)})}
-addEventListener('hashchange',()=>{if(location.hash!=='#entrevista'){cortar();if(E&&E.est==='graba')E.est=''}});
+ // volver a las tres tarjetas: apaga micrófono y cámara; si ya respondió algo, avisa antes de perderlo
+ const deNuevo=()=>{cortar();if(e.url)URL.revokeObjectURL(e.url);E=nuevaPrac(e.puesto);E.ia=e.ia;E.total=e.total;pintar();window.scrollTo(0,0)};
+ on('e-otra',deNuevo);on('e-vol',()=>{if(e.charla.length||e.txt.trim()||e.voz||e.est)confirmar('¿Elegir otra forma de practicar?','Esta práctica se pierde y empezás de nuevo con el mismo puesto.','Sí, elegir otra',()=>{if(E===e)deNuevo()});else deNuevo()})}
+addEventListener('hashchange',()=>{if(location.hash!=='#entrevista'){cortar();if(VMIG){VMIG.escucha.pause();VMIG.habla.pause()}if(E&&E.est==='graba')E.est=''}});
 
 // ---------- vecino: recorrido
 V.recorrido=()=>{const p=yo(),T=p.cs.filter(x=>x.st==='fin'),nq=p.et<3&&p.rech.length,tr=p.et>=4&&!p.baja;
@@ -1079,7 +1285,7 @@ function det(){const p=persona(sel);if(!p){$('#det').innerHTML='';return}
  const cur=p.baja||p.et<3?'b':p.et===3?'3':'4';
  $('#det').innerHTML=`<div class="card det" style="margin-bottom:16px"><div class="ttl" style="margin:0 0 10px"><div><h3 style="font-size:22px">${esc(p.n)}</h3><p class="mute">DNI ${esc(p.dni)}${p.edad?' · '+p.edad+' años':''} · ${esc(p.bar)}${p.tel?' · '+esc(p.tel):''} · ${esc(p.mail)}</p><p style="margin-top:8px">${pillEt(p)}${p.emp?' '+esc(empP(p).n)+(vacante(p.vac)?' · '+esc(vacante(p.vac).p):''):''}</p></div><button class="btn ghost sm" id="cls">Cerrar</button></div>
  <div class="g g2" style="align-items:start"><div><h4 class="h3">Cursos</h4>${p.cs.map((x,i)=>`<div class="row"><div><b>${esc(curso(x.id).n)}</b><br><span class="mute" style="font-size:14px">${stCurso[x.st]}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${btnCurso(i,x)}</div></div>`).join('')||'<p class="mute">Todavía no se anotó a ningún curso.</p>'}
- <h4 class="h3" style="margin-top:18px">CV</h4>${p.cvOk?`<button class="btn ghost sm" type="button" id="vcv" aria-expanded="${cvAb}">${cvAb?'Ocultar CV':'Ver CV'}</button> <button class="btn ghost sm" type="button" id="dcv">Descargar PDF</button>`:'<p class="mute">Todavía no lo guardó.</p>'}
+ <h4 class="h3" style="margin-top:18px">CV</h4>${p.cvOk?`<button class="btn ghost sm" type="button" id="vcv" aria-expanded="${cvAb}">${cvAb?'Ocultar CV':'Ver CV'}</button> <button class="btn ghost sm" type="button" id="dcv">Ver y descargar PDF</button>`:'<p class="mute">Todavía no lo guardó.</p>'}
  ${p.hist.length?`<h4 class="h3" style="margin-top:18px">Historial</h4>${p.hist.map(h=>`<p style="font-size:14px;margin-bottom:4px"><span class="mute">${fecha(h.f)}</span> · ${esc(h.t)}</p>`).join('')}`:''}</div>
  <form id="sit"><h4 class="h3">Trabajo</h4><label for="adv">Situación</label><select id="adv"><option value="b">${p.baja?'Dejó el trabajo, busca otro':'Sin derivar'}</option><option value="3">Con derivación a una empresa</option><option value="4">Consiguió trabajo</option></select>
  <div id="sem"><label for="emp">Empresa</label><select id="emp" required></select><div id="sot" hidden><label for="otn">Nombre de la empresa</label><input id="otn" maxlength="120" value="${esc(p.otra?p.otra.n:'')}"><label for="otr">Rubro</label><select id="otr">${S.rubros.map(r=>`<option${p.otra&&p.otra.r===r?' selected':''}>${esc(r)}</option>`).join('')}</select></div><div id="spu"><label for="pue">Puesto</label><select id="pue"></select></div></div>

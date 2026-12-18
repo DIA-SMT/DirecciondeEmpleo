@@ -46,6 +46,16 @@ test('páginas, y nada de archivos internos', async () => {
   for (const r of ['/.env', '/servidor/.env', '/servidor/base.mjs', '/api/__proto__', '/constructor']) assert.equal((await fetch(url + r)).status, 404);
 });
 
+test('entrevista con cámara: archivos de MediaPipe y clips de Migue', async () => {
+  const mp = await fetch(url + '/mp/vision_bundle.mjs', { headers: { 'accept-encoding': 'gzip' } });
+  assert.equal(mp.status, 200); assert.match(mp.headers.get('content-type'), /javascript/); assert.ok((await mp.text()).includes('FaceLandmarker'));
+  for (const r of ['/mp/vision_wasm_internal.wasm', '/mp/face_landmarker.task', '/mp/hand_landmarker.task']) assert.equal((await fetch(url + r, { method: 'HEAD' })).status, 200);
+  const v = await fetch(url + '/videos/migue-escucha.mp4', { headers: { range: 'bytes=0-99' } });
+  assert.equal(v.status, 206); assert.equal(v.headers.get('content-type'), 'video/mp4'); assert.equal((await v.arrayBuffer()).byteLength, 100);
+  assert.equal((await fetch(url + '/videos/migue-habla.mp4')).status, 200);
+  for (const r of ['/mp/../servidor.mjs', '/mp/vision.d.ts', '/videos/escucha.mp4', '/modelos/face_landmarker.task']) assert.equal((await fetch(url + r)).status, 404);
+});
+
 test('cuentas: requisitos, repetidos, ingreso y cambio de contraseña', async () => {
   const n = navegador();
   for (const mal of [{ dni: '123' }, { nac: '2015-01-01' }, { nac: '2000-02-31' }, { clave: 'corta' }, { mail: 'x' }, { acepto: false }, { tel: '1' }, { tel: '4555000' }, { tel: '381 555 00001' }, { dni: '123456789' }, { dni: '3000000a' }, { n: 'Ana' }, { n: 'Ana 123' }, { mail: 'a@b.c' }]) assert.equal((await n('cuenta/crear', alta('30000001', mal))).estado, 400, JSON.stringify(mal));
