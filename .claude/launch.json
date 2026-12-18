@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "empleo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const fs=require('fs');const pages={'/':'index.html','/index.html':'index.html','/propuesta/':'propuesta/index.html','/propuesta/index.html':'propuesta/index.html'};require('http').createServer((q,r)=>{const f=pages[q.url.split('?')[0]];if(!f){r.statusCode=404;return r.end('No encontrado')}r.setHeader('content-type','text/html; charset=utf-8');r.setHeader('cache-control','no-store');r.end(fs.readFileSync(f))}).listen(8123,'localhost',()=>console.log('http://localhost:8123'))"
+      ],
+      "port": 8123
+    },
+    {
+      "name": "migue",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file-if-exists=servidor/.env",
+        "servidor/servidor.mjs"
+      ],
+      "port": 8130,
+      "env": {
+        "BASE_LOCAL": "servidor/.base-local"
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+// Servidor de Empleo: la página, las cuentas, los datos y Migue.
+// En el registro quedan hora, pedido y estado: nunca datos de las personas, audios ni respuestas.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { hayClave, escuchar, preguntar, cerrar, hablar, mejorarCv, ayudar, APARTES } from './ia.mjs';
+import { INFO, listaCursos } from './ayuda.mjs';
+import { abrirBase } from './base.mjs';
+import { reglas } from './reglas.mjs';
+import { Aviso, texto, correo, clave, cifrar, coincide, huella, codigo } from './util.mjs';
+
+export const TOTAL = 4; // preguntas por práctica de entrevista
+const MAX_AUDIO = 5_000_000; // 90 segundos en WAV de 16 kHz, en base64, son unos 3,9 MB
+const MIN = 60_000, HORA = 60 * MIN, DIA = 24 * HORA;
+const PROD = process.env.NODE_ENV === 'production', GALLETA = PROD ? '__Host-empleo' : 'empleo';
+
+export const base = await abrirBase();
+
+// ---------- límites, en memoria
+const intentos = new Map();
+function limite(que, quien, max, ventana, aviso = 'Demasiados intentos. Probá de nuevo en unos minutos.') {
+  const k = que + '|' + quien, t = Date.now(), v = intentos.get(k);
+  if (!v || t > v.hasta) intentos.set(k, { n: 1, hasta: t + ventana }); else if (++v.n > max) throw new Aviso(429, aviso);
+  if (intentos.size > 5000) for (const [c, x] of intentos) if (t > x.hasta) intentos.delete(c);
+}
+let dia = '', gastado = 0;
+function cuidarGasto(id) {
+  limite('migue', id, Number(process.env.MAX_PEDIDOS) || 60, 10 * MIN, 'Hiciste muchos pedidos seguidos. Probá de nuevo en unos minutos.');
+  const h = new Date().toISOString().slice(0, 10); if (dia !== h) { dia = h; gastado = 0; }
+  if (gastado >= (Number(process.env.TOPE_USD_DIA) || 1)) throw new Aviso(503, 'Por hoy Migue llegó a su límite. Volvé mañana.');
+}
+// X-Real-IP solo vale si la pone nuestro nginx; si no, cualquiera podría inventarla
+const ipDe = q => (process.env.DETRAS_DE_NGINX === '1' && q.headers['x-real-ip']) || q.socket.remoteAddress || '?';
+
+async function cuerpo(q, max) {
+  if (!String(q.headers['content-type']).startsWith('application/json')) throw new Aviso(415, 'Pedido inválido.');
+  // los demás proyectos del servidor comparten dominio raíz: solo se aceptan pedidos hechos desde nuestra página
+  const o = q.headers.origin;
+  if (o && o.replace(/^https?:\/\//, '') !== q.headers.host) throw new Aviso(403, 'Pedido inválido.');
+  let n = 0; const partes = [];
+  for await (const p of q) { n += p.length; if (n > max) throw new Aviso(413, 'Es demasiado largo.'); partes.push(p); }
+  try { const j = JSON.parse(Buffer.concat(partes).toString('utf8')); if (j && typeof j === 'object' && !Array.isArray(j)) return j; } catch { /* sigue */ }
+  throw new Aviso(400, 'Pedido inválido.');
+}
+
+// ---------- sesiones
+const tokenDe = q => { const m = String(q.headers.cookie || '').match(new RegExp('(?:^|; )' + GALLETA + '=([\\w-]+)')); return m && m[1]; };
+async function quienEs(q) {
+  const t = tokenDe(q); if (!t) return null;
+  const [s] = await base.q('select s.persona_id, e.correo, e.nombre from sesiones s left join equipo e on e.correo=s.equipo_correo where s.huella=$1 and s.vence>now()', [huella(t)]);
+  if (!s) return null;
+  if (s.correo) return { equipo: { correo: s.correo, nombre: s.nombre } };
+  const p = base.S.personas.find(x => x.id === s.persona_id);
+  return p ? { persona: p } : null;
+}
+const exigir = async q => { const yo = await quienEs(q); if (!yo) throw new Aviso(401, 'Tu sesión venció. Ingresá de nuevo.'); return yo; };
+const galleta = (r, t, seg) => r.setHeader('Set-Cookie', `${GALLETA}=${t}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seg}${PROD ? '; Secure' : ''}`);
+async function iniciar(r, { persona, equipo }) {
+  const t = randomBytes(32).toString('base64url'), dura = equipo ? 12 * HORA : 30 * DIA;
+  await base.q('delete from sesiones where vence<now()');
+  await base.q('insert into sesiones values ($1,$2,$3,$4)', [huella(t), persona || null, equipo || null, new Date(Date.now() + dura).toISOString()]);
+  galleta(r, t, dura / 1000);
+}
+const ver = quien => reglas(base.S).vista(quien);
+const verPersona = id => ver({ persona: base.S.personas.find(p => p.id === id) });
+const pedido = cod => ({ pedido: reglas(base.S).EMPRESA.ver(cod) });
+
+// ---------- práctica de entrevista
+const corto = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
+const textos = (x, cant, n) => (Array.isArray(x) ? x : []).slice(0, cant).map(t => corto(t, n)).filter(Boolean);
+function practica(b) {
+  const puesto = corto(b.puesto, 80); if (!puesto) throw new Aviso(400, 'Falta elegir el puesto.');
+  const charla = (Array.isArray(b.charla) ? b.charla : []).slice(0, TOTAL + APARTES).map(x => ({ pregunta: corto(x?.p, 500), respuesta: corto(x?.r, 2500), aparte: x?.x === true })).filter(x => x.pregunta && x.respuesta);
+  if (!charla.length) throw new Aviso(400, 'Todavía no hay respuestas.');
+  // del CV se toma solo esto: nunca nombre, DNI, celular ni barrio
+  const cv = {
+    perfil: corto(b.cv?.perfil, 800), cursos: textos(b.cv?.cursos, 10, 120), habilidades: textos(b.cv?.habilidades, 15, 60),
+    experiencia: (Array.isArray(b.cv?.experiencia) ? b.cv.experiencia : []).slice(0, 8).map(x => ({ puesto: corto(x?.puesto, 100), tareas: corto(x?.tareas, 400) })),
+  };
+  return { puesto, cv, charla, total: TOTAL };
+}
+const MIGUE = {
+  '/api/entrevista/escuchar': b => {
+    const a = typeof b.audio === 'string' ? b.audio : '';
+    if (!a.startsWith('UklGR') || !/^[A-Za-z0-9+/]+=*$/.test(a)) throw new Aviso(400, 'No pude leer el audio.'); // "RIFF" en base64
+    return escuchar(a);
+  },
+  '/api/entrevista/pregunta': b => { const p = practica(b); if (p.charla.filter(x => !x.aparte).length > TOTAL) throw new Aviso(400, 'La práctica ya terminó.'); return preguntar(p); },
+  '/api/entrevista/cierre': b => cerrar(practica(b)),
+  '/api/entrevista/voz': b => { const t = corto(b.texto, 700); if (!t) throw new Aviso(400, 'Falta el texto.'); return hablar(t); },
+  '/api/cv/mejorar': b => {
+    const experiencias = (Array.isArray(b.experiencias) ? b.experiencias : []).slice(0, 15).map(x => ({ puesto: corto(x?.puesto, 150), tareas: corto(x?.tareas, 1000) }));
+    const o = {
+      puesto: corto(b.puesto, 120), perfil: corto(b.perfil, 2000), cuenta: corto(b.cuenta, 1000), primerTrabajo: b.primerTrabajo === true, experiencias,
+      estudios: (Array.isArray(b.estudios) ? b.estudios : []).slice(0, 10).map(x => ({ nivel: corto(x?.nivel, 40), estado: corto(x?.estado, 40), titulo: corto(x?.titulo, 150) })),
+      cursos: textos(b.cursos, 10, 120), habilidades: textos(b.habilidades, 30, 80), disponibilidad: textos(b.disponibilidad, 8, 40),
+    };
+    if (!o.puesto && !o.perfil && !o.cuenta && !o.estudios.length && !o.habilidades.length && !experiencias.some(x => x.puesto || x.tareas)) throw new Aviso(400, 'Contestá alguna pregunta primero.');
+    return mejorarCv(o);
+  },
+};
+
+// ---------- chat de ayuda: abierto a cualquiera, con límite por conexión y el mismo tope diario
+async function ayuda(q) {
+  const b = await cuerpo(q, 30_000), yo = await quienEs(q), ip = ipDe(q);
+  limite('ayuda', ip, Number(process.env.MAX_AYUDA) || 30, 10 * MIN, 'Hiciste muchas preguntas seguidas. Probá de nuevo en unos minutos.');
+  if (!hayClave()) throw new Aviso(503, 'Migue no está disponible ahora.');
+  cuidarGasto(yo?.persona?.id || 'ip:' + ip);
+  const charla = (Array.isArray(b.charla) ? b.charla : []).slice(-12).map(x => ({ de: x?.de === 'm' ? 'm' : 'p', t: corto(x?.t, 600) })).filter(x => x.t);
+  if (charla.at(-1)?.de !== 'p') throw new Aviso(400, 'Escribí tu pregunta.');
+  const { usd, ...salida } = await ayudar({ charla, info: INFO, cursos: listaCursos(ver(null).cursos), conCuenta: Boolean(yo?.persona) });
+  gastado += usd; console.log(new Date().toISOString(), '/api/ayuda', 200, 'usd', usd.toFixed(5), 'hoy', gastado.toFixed(4));
+  return salida;
+}
+
+// ---------- pedidos
+const LEER = {
+  '/api/version': () => ({ v: base.S.v }),
+  '/api/datos': async q => ver(await quienEs(q)),
+  '/api/entrevista/estado': async q => ({ ia: hayClave() && Boolean((await quienEs(q))?.persona), total: TOTAL }),
+};
+const MAL = 'El correo o la contraseña no coinciden.';
+const ENVIAR = {
+  async '/api/cuenta/crear'(b, q, r) {
+    limite('crear', ipDe(q), 40, HORA); // en la oficina varias personas pueden compartir la misma conexión
+    const mail = correo(b.mail), guardada = await cifrar(clave(b.clave));
+    if ((await base.q('select 1 from cuentas where correo=$1', [mail])).length) throw new Aviso(409, 'Ya hay una cuenta con ese correo. Ingresá.');
+    let p, msg = '¡Cuenta creada! Te damos la bienvenida.';
+    try {
+      await base.cambiar(S => {
+        const R = reglas(S); p = R.altaPersona({ ...b, mail });
+        if (b.curso) msg = R.anotarSiHay(p, b.curso);
+        return { sql: s => s('insert into cuentas values ($1,$2,$3)', [mail, p.id, guardada]) };
+      });
+    } catch (e) { if (e.code === '23505') throw new Aviso(409, 'Ya hay una cuenta con ese correo o ese DNI.'); throw e; }
+    await iniciar(r, { persona: p.id });
+    return { datos: verPersona(p.id), msg };
+  },
+  async '/api/cuenta/entrar'(b, q, r) {
+    const mail = texto(b.mail, 200).toLowerCase(); limite('entrar', ipDe(q), 60, 10 * MIN); limite('entrar', mail, 10, 10 * MIN);
+    const [c] = await base.q('select persona_id, clave from cuentas where correo=$1', [mail]);
+    if (!(await coincide(String(b.clave ?? '').slice(0, 200), c?.clave))) throw new Aviso(401, MAL);
+    let msg = '';
+    if (b.curso) await base.cambiar(S => { const R = reglas(S); msg = R.anotarSiHay(R.persona(c.persona_id), b.curso); });
+    await iniciar(r, { persona: c.persona_id });
+    return { datos: verPersona(c.persona_id), msg };
+  },
+  async '/api/equipo/entrar'(b, q, r) {
+    const mail = texto(b.mail, 200).toLowerCase(); limite('equipo', ipDe(q), 30, 10 * MIN); limite('equipo', mail, 10, 10 * MIN);
+    const [e] = await base.q('select * from equipo where correo=$1', [mail]);
+    if (!(await coincide(String(b.clave ?? '').slice(0, 200), e?.clave))) throw new Aviso(401, MAL);
+    await iniciar(r, { equipo: mail });
+    return { datos: ver({ equipo: e }), msg: '' };
+  },
+  async '/api/salir'(b, q, r) {
+    const t = tokenDe(q); if (t) await base.q('delete from sesiones where huella=$1', [huella(t)]);
+    galleta(r, '', 0); return { datos: ver(null) };
+  },
+  async '/api/clave'(b, q) {
+    const yo = await exigir(q), [tabla, col, id] = yo.equipo ? ['equipo', 'correo', yo.equipo.correo] : ['cuentas', 'persona_id', yo.persona.id];
+    limite('clave', id, 10, 10 * MIN);
+    const [c] = await base.q(`select clave from ${tabla} where ${col}=$1`, [id]);
+    if (!(await coincide(String(b.actual ?? '').slice(0, 200), c?.clave))) throw new Aviso(400, 'La contraseña actual no coincide.');
+    await base.q(`update ${tabla} set clave=$1 where ${col}=$2`, [await cifrar(clave(b.nueva)), id]);
+    await base.q(`delete from sesiones where ${yo.equipo ? 'equipo_correo' : 'persona_id'}=$1 and huella<>$2`, [id, huella(tokenDe(q))]); // cierra las otras sesiones
+    return { msg: 'Contraseña cambiada' };
+  },
+  async '/api/accion'(b, q) {
+    const yo = await exigir(q);
+    if (yo.equipo && b.a === 'claveNueva') { // la oficina restablece la contraseña de quien la olvidó
+      const nueva = codigo(10), h = await cifrar(nueva);
+      await base.cambiar(S => {
+        const R = reglas(S, yo.equipo.correo), p = R.persona(b.p); R.log(p, 'La oficina restableció su contraseña');
+        return { sql: async s => { await s('update cuentas set clave=$1 where persona_id=$2', [h, p.id]); await s('delete from sesiones where persona_id=$1', [p.id]); } };
+      });
+      return { datos: ver(yo), msg: 'Contraseña restablecida', nueva };
+    }
+    let msg;
+    await base.cambiar(S => {
+      const R = reglas(S, yo.equipo?.correo || ''), L = yo.equipo ? R.OFICINA : R.PERSONA;
+      if (!Object.hasOwn(L, b.a)) throw new Aviso(400, 'Pedido inválido.');
+      msg = yo.equipo ? L[b.a](b) : L[b.a](b, R.persona(yo.persona.id));
+    });
+    return { datos: yo.equipo ? ver(yo) : verPersona(yo.persona.id), msg };
+  },
+  async '/api/empresa/pedir'(b, q) { limite('pedir', ipDe(q), 10, HORA); let id; await base.cambiar(S => { id = reglas(S).EMPRESA.pedir(b); }); return pedido(id); },
+  async '/api/empresa/ver'(b, q) { limite('ver', ipDe(q), 30, 10 * MIN); return pedido(b.cod); },
+  async '/api/empresa/avisar'(b, q) { limite('ver', ipDe(q), 30, 10 * MIN); await base.cambiar(S => { reglas(S).EMPRESA.avisar(b); }); return pedido(b.cod); },
+};
+
+const PAGINAS = { '/': '../index.html', '/index.html': '../index.html', '/demo/': '../demo/index.html' };
+
+export const servidor = createServer(async (q, r) => {
+  const ruta = q.url.split('?')[0], leer = q.method === 'GET' || q.method === 'HEAD', enviar = q.method === 'POST';
+  const json = (estado, o) => { r.writeHead(estado, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); r.end(JSON.stringify(o)); };
+  try {
+    if (leer && Object.hasOwn(LEER, ruta)) return json(200, await LEER[ruta](q));
+    if (leer && Object.hasOwn(PAGINAS, ruta)) {
+      const html = await readFile(new URL(PAGINAS[ruta], import.meta.url));
+      r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
+      return r.end(html);
+    }
+    if (leer && ruta === '/demo') { r.writeHead(301, { Location: '/demo/' }); return r.end(); }
+    if (enviar && Object.hasOwn(ENVIAR, ruta)) return json(200, await ENVIAR[ruta](await cuerpo(q, 200_000), q, r));
+    if (enviar && ruta === '/api/ayuda') return json(200, await ayuda(q));
+    if (enviar && Object.hasOwn(MIGUE, ruta)) {
+      const yo = await exigir(q); if (!yo.persona) throw new Aviso(403, 'Esto es para quienes buscan trabajo.');
+      if (!hayClave()) throw new Aviso(503, 'Migue todavía no está conectado.');
+      cuidarGasto(yo.persona.id);
+      const { usd, ...salida } = await MIGUE[ruta](await cuerpo(q, MAX_AUDIO)); gastado += usd;
+      console.log(new Date().toISOString(), ruta, 200, 'usd', usd.toFixed(5), 'hoy', gastado.toFixed(4));
+      return json(200, salida);
+    }
+    json(404, { error: 'No encontrado' });
+  } catch (e) {
+    const ia = Object.hasOwn(MIGUE, ruta) || ruta === '/api/ayuda', estado = e instanceof Aviso ? e.estado : ia ? 502 : 500;
+    console.error(new Date().toISOString(), ruta, estado, e instanceof Aviso ? '' : e.code || e.message);
+    if (!r.headersSent) json(estado, { error: e instanceof Aviso ? e.message : ia ? 'Migue no pudo contestar. Probá de nuevo.' : 'No se pudo guardar. Probá de nuevo.' });
+    if (estado === 413) q.destroy();
+  }
+});
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const puerto = Number(process.env.PUERTO) || 8130;
+  servidor.listen(puerto, '127.0.0.1', () => console.log(`Empleo en http://localhost:${puerto} · Migue ${hayClave() ? 'conectado a la IA' : 'sin clave: usa preguntas fijas'}`));
+}

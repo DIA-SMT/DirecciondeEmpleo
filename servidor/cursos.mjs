@@ -1,0 +1,28 @@
+// Cursos reales que dio la Dirección en 2026, según notas de prensa. "ed" = última edición. Cupo y fecha del próximo ciclo: a confirmar.
+// Solo se usan para cargar la base la primera vez; después se editan desde la oficina.
+export const CURSOS = [
+  {"id":"elec","n":"Auxiliar en Electricidad · Comisión 1","of":"Electricista","cat":"Oficios","lin":"Municipal","dias":"Lun y jue · 9 a 11 h","inicio":"","ed":"octubre y noviembre de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"elec-2","n":"Auxiliar en Electricidad · Comisión 2","of":"Electricista","cat":"Oficios","lin":"Municipal","dias":"Mié y vie · 9 a 11 h","inicio":"","ed":"octubre y noviembre de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"elec-3","n":"Auxiliar en Electricidad · Comisión 3","of":"Electricista","cat":"Oficios","lin":"Municipal","dias":"Mar y jue · 14:30 a 16:30 h","inicio":"","ed":"octubre y noviembre de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"sold","n":"Auxiliar Soldador","of":"Soldador","cat":"Oficios","lin":"Municipal","dias":"Mié y vie · 9 a 11 h","inicio":"","ed":"octubre y noviembre de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"carp","n":"Auxiliar en Carpintería · Comisión 1","of":"Carpintero","cat":"Oficios","lin":"Municipal","dias":"Mar · 9 a 11 h","inicio":"","ed":"octubre y noviembre de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"carp-2","n":"Auxiliar en Carpintería · Comisión 2","of":"Carpintero","cat":"Oficios","lin":"Municipal","dias":"Jue · 9 a 11 h","inicio":"","ed":"octubre y noviembre de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"gig","n":"Gigantografía","of":"Gigantografía","cat":"Oficios","lin":"Municipal","dias":"Horario a confirmar","inicio":"","ed":"agosto de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"pel","n":"Peluquería","of":"Peluquero/a","cat":"Oficios","lin":"Municipal","dias":"Horario a confirmar","inicio":"","ed":"enero de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"dib","n":"Dibujo","of":"Dibujo","cat":"Oficios","lin":"Municipal","dias":"Horario a confirmar","inicio":"","ed":"enero de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"cost","n":"Costura","of":"Costurera/o","cat":"Emprender","lin":"Municipal","dias":"Lun · 14:30 a 17 h","inicio":"","ed":"julio de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"bord","n":"Bordado mexicano","of":"Bordado","cat":"Emprender","lin":"Municipal","dias":"Mar · 14:30 a 19 h","inicio":"","ed":"julio de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"cest","n":"Cestería china","of":"Cestería","cat":"Emprender","lin":"Municipal","dias":"Mié · 14:30 a 17 h","inicio":"","ed":"julio de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"croc","n":"Crochet","of":"Crochet","cat":"Emprender","lin":"Municipal","dias":"Jue · 14:30 a 19 h","inicio":"","ed":"julio de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"inc","n":"Inclusión digital","of":"Inclusión digital","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Virtual · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Virtual","cupo":null},
+  {"id":"plan","n":"Planillas de cálculo","of":"Planillas de cálculo","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Virtual · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Virtual","cupo":null},
+  {"id":"prog","n":"Programador web inicial","of":"Programador/a web","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Virtual · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Virtual","cupo":null},
+  {"id":"auto","n":"Automatismo y programación","of":"Automatismo","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Virtual · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Virtual","cupo":null},
+  {"id":"vid","n":"Instalador de sistemas de videovigilancia","of":"Instalador/a de videovigilancia","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Semipresencial · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"cal","n":"Instalación de calefones solares","of":"Instalador/a de calefones solares","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Semipresencial · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"psol","n":"Instalador de paneles solares","of":"Instalador/a de paneles solares","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Semipresencial · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"edi","n":"Edición gráfica","of":"Edición gráfica","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Presencial · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"bd","n":"Bases de datos relacionales y SQL","of":"Bases de datos","cat":"Tecnología (COPIT)","lin":"COPIT","dias":"Presencial · horario a confirmar","inicio":"","ed":"marzo de 2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"bla","n":"Habilidades blandas","of":"Orientación","cat":"Orientación laboral","lin":"Municipal","dias":"Horario a confirmar","inicio":"","ed":"2026","sede":"Av. Juan B. Justo 951","cupo":null},
+  {"id":"cvt","n":"Armado de currículum vitae","of":"Orientación","cat":"Orientación laboral","lin":"Municipal","dias":"Horario a confirmar","inicio":"","ed":"2026","sede":"Av. Juan B. Justo 951","cupo":null},
+];
