@@ -56,6 +56,19 @@ test('entrevista con cámara: archivos de MediaPipe y clips de Migue', async () 
   for (const r of ['/mp/../servidor.mjs', '/mp/vision.d.ts', '/videos/escucha.mp4', '/modelos/face_landmarker.task']) assert.equal((await fetch(url + r)).status, 404);
 });
 
+test('CV: listado de escuelas, institutos y facultades', async () => {
+  const j = await (await fetch(url + '/datos/escuelas.json')).json();
+  assert.ok(j.esc.length > 1500); assert.ok(j.uni.some(u => u[0] === 'Facultad de Medicina (UNT)'));
+  for (const [n, l, b] of j.esc) assert.ok(n && n.length <= 150 && j.loc[l] && b > 0 && b < 16, n);
+  for (const b of [1, 2, 4, 8]) assert.ok(j.esc.some(x => x[2] & b));
+});
+
+test('oficios: lista del INET y sin repetidos', async () => {
+  const L = await (await fetch(url + '/api/oficios')).json();
+  assert.ok(L.length > 50); assert.ok(L.some(([n]) => n === 'Cocinero/a'));
+  assert.equal(new Set(L.map(([n]) => n.toLowerCase())).size, L.length);
+});
+
 test('cuentas: requisitos, repetidos, ingreso y cambio de contraseña', async () => {
   const n = navegador();
   for (const mal of [{ dni: '123' }, { nac: '2015-01-01' }, { nac: '2000-02-31' }, { clave: 'corta' }, { mail: 'x' }, { acepto: false }, { tel: '1' }, { tel: '4555000' }, { tel: '381 555 00001' }, { dni: '123456789' }, { dni: '3000000a' }, { n: 'Ana' }, { n: 'Ana 123' }, { mail: 'a@b.c' }]) assert.equal((await n('cuenta/crear', alta('30000001', mal))).estado, 400, JSON.stringify(mal));

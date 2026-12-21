@@ -32,6 +32,7 @@ Está en https://empleo.195-35-42-168.sslip.io (VPS de la Muni), en `/srv/empleo
 | `cursos.mjs` | Cursos reales de 2026, se cargan una vez |
 | `ia.mjs` | Migue: audio a texto, preguntas y devolución |
 | `usuario.mjs` | Crea usuarios de la oficina |
+| `oficios.mjs` | Oficios para elegir en empresas, vacantes y cursos, tomados del [catálogo del INET](https://catalogo-inet.educacion.gob.ar/titulos-formacion-profesional), con el certificado del que sale cada uno |
 
 Los datos se leen al arrancar y cada cambio se guarda en la base antes de contestar. Por eso tiene que haber **un solo servidor prendido por base**, y si se edita la base a mano hay que reiniciarlo.
 
@@ -46,8 +47,10 @@ Los datos se leen al arrancar y cada cambio se guarda en la base antes de contes
 | `POST /api/cv/mejorar` | Escribe el perfil del CV y mejora las tareas | `anthropic/claude-haiku-5.5` |
 | `POST /api/ayuda` | Chat de ayuda de la página, sin cuenta. Usa `ayuda.mjs` y los cursos de la base | `anthropic/claude-haiku-5.5` |
 | `GET /mp/…` | Archivos de MediaPipe para la entrevista con cámara (la cara se analiza en el navegador). Comprimidos, con caché de 30 días. |
+| `GET /datos/escuelas.json` | Escuelas, institutos y facultades de Tucumán para el CV. Sale del [padrón oficial de establecimientos educativos](https://www.argentina.gob.ar/node/246613) (9/12/2026). En `esc`, cada fila es nombre, localidad (posición en `loc`) y niveles sumados: 1 primario, 2 secundario, 4 terciario, 8 formación profesional. |
 | `GET /videos/migue-escucha.mp4`, `/videos/migue-habla.mp4` | Clips de Migue para la entrevista, servidos por partes (Safari lo necesita). |
 
+| `GET /api/oficios` | La lista de `oficios.mjs`: oficio y sector. |
 La velocidad, las pausas, la entonación y el volumen se miden en el dispositivo de la persona (`medir()` en `index.html`), no los opina la IA.
 
 ## Cuidados

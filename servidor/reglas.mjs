@@ -1,4 +1,5 @@
 // Reglas de la oficina: cupos, espera, derivaciones, contrataciones y qué datos ve cada uno. Es el único lugar donde cambian.
+import { OFICIOS } from './oficios.mjs';
 import { Aviso, azar, codigo, texto, parrafo, entero, dniDe, telefono, nombre, correo } from './util.mjs';
 
 export const RUBROS = ['Comercio minorista', 'Construcción', 'Energía solar', 'Gastronomía', 'Gráfica', 'Industria', 'Seguridad', 'Servicios', 'Servicios digitales', 'Textil', 'Otro'];
@@ -56,7 +57,7 @@ export function reglas(S, por = '') {
   };
   const enDerivacion = id => { const p = persona(id); if (p.et !== 3) throw new Aviso(409, 'Esa derivación ya se resolvió.'); return p; };
 
-  const canonO = t => [...S.cursos.map(c => c.of), ...S.vacantes.map(v => v.o)].find(o => llave(o) === llave(t)) || t[0].toUpperCase() + t.slice(1);
+  const canonO = t => [...S.cursos.map(c => c.of), ...S.vacantes.map(v => v.o), ...OFICIOS.map(o => o[0])].find(o => llave(o) === llave(t)) || t[0].toUpperCase() + t.slice(1);
   const empIgual = n => S.empresas.find(e => llaveE(e.n) === llaveE(n));
   const rubro = x => { if (!RUBROS.includes(x)) throw new Aviso(400, 'Elegí el rubro.'); return x; };
   const marcar = (p, c, st) => {

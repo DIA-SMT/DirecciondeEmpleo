@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 (cd servidor && npm test >/dev/null) || { echo "Las pruebas fallaron: no se sube nada."; exit 1; }
-tar cf - index.html demo/index.html servidor/{servidor,ia,ayuda,base,reglas,util,cursos,usuario}.mjs servidor/esquema.sql servidor/modelos/face_landmarker.task servidor/modelos/hand_landmarker.task servidor/videos/escucha.mp4 servidor/videos/habla.mp4 servidor/package.json servidor/package-lock.json | ssh vps-ambiente '
+tar cf - index.html demo/index.html servidor/{servidor,ia,ayuda,oficios,base,reglas,util,cursos,usuario}.mjs servidor/esquema.sql servidor/escuelas.json servidor/modelos/face_landmarker.task servidor/modelos/hand_landmarker.task servidor/videos/escucha.mp4 servidor/videos/habla.mp4 servidor/package.json servidor/package-lock.json | ssh vps-ambiente '
   set -e; umask 022
   tar xf - --no-same-owner -C /srv/empleo
   cd /srv/empleo; chmod 755 demo servidor servidor/modelos servidor/videos; chmod 644 index.html demo/index.html servidor/*.mjs servidor/*.sql servidor/*.json servidor/modelos/* servidor/videos/*

@@ -1,6 +1,7 @@
 // Servidor de Empleo: la página, las cuentas, los datos y Migue.
 // En el registro quedan hora, pedido y estado: nunca datos de las personas, audios ni respuestas.
 import { createServer } from 'node:http';
+import { OFICIOS } from './oficios.mjs';
 import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { randomBytes } from 'node:crypto';
@@ -117,6 +118,7 @@ async function ayuda(q) {
 
 // ---------- pedidos
 const LEER = {
+  '/api/oficios': () => OFICIOS.map(([n, s]) => [n, s]),
   '/api/version': () => ({ v: base.S.v }),
   '/api/datos': async q => ver(await quienEs(q)),
   '/api/entrevista/estado': async q => ({ ia: hayClave() && Boolean((await quienEs(q))?.persona), total: TOTAL }),
@@ -200,6 +202,8 @@ const MP = {
   '/mp/vision_wasm_internal.wasm': [MP_DIR + 'wasm/vision_wasm_internal.wasm', 'application/wasm'],
   '/mp/face_landmarker.task': ['./modelos/face_landmarker.task', 'application/octet-stream'],
   '/mp/hand_landmarker.task': ['./modelos/hand_landmarker.task', 'application/octet-stream'],
+  // escuelas, institutos y facultades de Tucumán para el CV (padrón oficial de Nación); se arma una vez, ver README
+  '/datos/escuelas.json': ['./escuelas.json', 'application/json; charset=utf-8'],
 };
 // Clips de Migue para la entrevista (generados una sola vez; reproducirlos no tiene costo). Se sirven por partes, como pide Safari.
 const VIDEOS = { '/videos/migue-escucha.mp4': './videos/escucha.mp4', '/videos/migue-habla.mp4': './videos/habla.mp4' };
