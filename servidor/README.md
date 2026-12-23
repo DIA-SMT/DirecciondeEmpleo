@@ -15,7 +15,7 @@ No hay que instalar PostgreSQL: en desarrollo usa PGlite, que es el mismo motor 
 Pruebas, sin gastar ni tocar datos: `npm test`
 
 ## En el servidor
-Está en https://empleo.195-35-42-168.sslip.io (VPS de la Muni), en `/srv/empleo`. Tiene usuario, servicio y base propios, los tres llamados `empleo`, y el puerto interno 3035.
+Está en https://empleo.195-35-42-168.nip.io (VPS de la Muni) (el enlace anterior, con `sslip.io`, lleva a este), en `/srv/empleo`. Tiene usuario, servicio y base propios, los tres llamados `empleo`, y el puerto interno 3035.
 
 - **Subir cambios:** `bash servidor/desplegar.sh`. Corre las pruebas, sube y reinicia solo Empleo. No toca los datos.
 - **Usuario de la oficina, nuevo o con contraseña olvidada:** `ssh vps-ambiente "cd /srv/empleo/servidor && sudo -u empleo env BASE_PG=1 node usuario.mjs correo 'Nombre'"`. Muestra una contraseña provisoria.

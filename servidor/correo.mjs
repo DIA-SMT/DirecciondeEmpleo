@@ -3,7 +3,7 @@
 // En el registro queda solo el tipo de aviso y si salió: nunca el correo ni el nombre de la persona.
 import nodemailer from 'nodemailer';
 
-export const SITIO = (process.env.SITIO || 'https://empleo.195-35-42-168.sslip.io').replace(/\/$/, '');
+export const SITIO = (process.env.SITIO || 'https://empleo.195-35-42-168.nip.io').replace(/\/$/, '');
 const OFICINA = 'direccionempleo3@gmail.com';
 
 // Se lee la configuración la primera vez que hace falta. CORREO_SMTP=prueba guarda los correos en memoria (para los tests

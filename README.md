@@ -13,7 +13,7 @@ Prototipo de la plataforma de empleo para la **Dirección de Empleo y Emprendimi
 
 ## Cómo verlo
 
-- Publicada para pruebas: https://empleo.195-35-42-168.sslip.io. La demo está en `/demo/`.
+- Publicada para pruebas: https://empleo.195-35-42-168.nip.io. La demo está en `/demo/`.
 - En una computadora: seguí los pasos de `servidor/README.md`.
 - Para el acceso del equipo de la oficina, agregá `#equipo` al final de la dirección.
 - Hay modo claro y nocturno (botón con sol o luna).

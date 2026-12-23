@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Copia diaria de Empleo (empleo.195-35-42-168.sslip.io). Mismo esquema que los respaldos de los otros proyectos.
+# Copia diaria de Empleo (empleo.195-35-42-168.nip.io). Mismo esquema que los respaldos de los otros proyectos.
 # Copia la base "empleo" entera y la configuración que no está en git. Queda solo para root y solo en este servidor.
 #
 # Cómo se restaura, en una base vacía:
