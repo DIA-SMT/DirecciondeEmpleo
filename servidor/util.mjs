@@ -21,11 +21,18 @@ export async function coincide(clave, guardada) {
 export const texto = (x, max, falta) => { const t = typeof x === 'string' ? x.trim().replace(/\s+/g, ' ').slice(0, max) : ''; if (!t && falta) throw new Aviso(400, falta); return t; };
 export const parrafo = (x, max) => (typeof x === 'string' ? x.slice(0, max) : '');
 export const entero = (x, min, max, falta) => { const n = Number(x); if (!Number.isInteger(n) || n < min || n > max) throw new Aviso(400, falta); return n; };
-export const clave = x => { if (typeof x !== 'string' || x.length < 8 || x.length > 200) throw new Aviso(400, 'La contraseña tiene que tener 8 caracteres o más.'); return x; };
+export const clave = x => { if (typeof x !== 'string' || x.length < 6 || x.length > 200) throw new Aviso(400, 'La contraseña tiene que tener 6 caracteres o más.'); return x; };
 export const correo = x => { const m = texto(x, 200).toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(m)) throw new Aviso(400, 'Revisá el correo.'); return m; };
 
 // los mismos controles que hace la página, por si alguien la saltea
 export const dniDe = x => { const d = String(x ?? '').replace(/[.\s]/g, ''); if (!/^[1-9]\d{6,7}$/.test(d)) throw new Aviso(400, 'Revisá el DNI: tiene que tener 7 u 8 números.'); return d; };
+// CUIT: 11 números y el último se calcula con los otros. Dice si está bien escrito, no de quién es.
+export const cuitDe = x => {
+  const d = String(x ?? '').replace(/[\s.-]/g, '');
+  const dv = /^(20|23|24|25|26|27|30|33|34)\d{9}$/.test(d) ? (11 - [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((s, k, i) => s + k * d[i], 0) % 11) % 11 : -1;
+  if (dv !== Number(d[10])) throw new Aviso(400, 'Revisá el CUIT: hay algún número mal.');
+  return `${d.slice(0, 2)}-${d.slice(2, 10)}-${d[10]}`;
+};
 export const telefono = x => {
   const d = String(x ?? '').replace(/[\s()+-]/g, '').replace(/^54(?=\d{10})/, '').replace(/^9(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
   if (!/^(11|[23]\d)\d{8}$/.test(d)) throw new Aviso(400, 'Revisá el teléfono: son 10 números, con la característica.');

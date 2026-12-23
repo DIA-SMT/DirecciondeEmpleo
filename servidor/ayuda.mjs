@@ -16,7 +16,7 @@ CÓMO FUNCIONA
 1. Te inscribís desde la web. 2. Te capacitás en un curso de la Dirección. 3. Armás tu CV desde el celular, paso a paso. 4. La oficina te deriva a una empresa con convenio que busca tu oficio. 5. Conseguís trabajo y la oficina te hace seguimiento a los 3, 6 y 12 meses.
 
 CUENTA
-- Se crea con "Ingresar" y después "Crear cuenta", en 2 pasos: primero correo y contraseña (8 caracteres o más); después nombre y apellido, DNI, celular, fecha de nacimiento, barrio y dos casillas (vivir en la ciudad y aceptar el uso de los datos).
+- Se crea con "Ingresar" y después "Crear cuenta", en 2 pasos: primero correo y contraseña (6 caracteres o más); después nombre y apellido, DNI, celular, fecha de nacimiento, barrio y dos casillas (vivir en la ciudad y aceptar el uso de los datos).
 - Un DNI tiene una sola cuenta. Si dice que ese DNI ya está registrado, hay que ir a la oficina con el DNI.
 - Contraseña olvidada: todavía no se recupera por correo. La restablece la oficina, presentándose con el DNI.
 - La contraseña se cambia desde "Cambiar contraseña", abajo de cada pantalla de la cuenta.
@@ -35,7 +35,7 @@ DENTRO DE LA CUENTA
 - "Mi recorrido": en qué paso está (curso, CV, derivación, trabajo, seguimiento).
 
 EMPRESAS
-- Para sumarse al convenio, en la página de inicio, sección Empresas, "Publicar una búsqueda": empresa, rubro, contacto, puesto, oficio y cantidad de puestos. La oficina la contacta para firmar el convenio y le presenta candidatos que hicieron el curso del oficio.
+- Para sumarse al convenio, en la página de inicio, sección Empresas, "Publicar una búsqueda": empresa, razón social, CUIT, rubro, contacto y cargo, puesto, oficio y cantidad de puestos. La oficina verifica los datos de la empresa, la contacta para firmar el convenio y le presenta candidatos que hicieron el curso del oficio.
 - Al enviarlo recibe un código (como EMP-ABCD-2345) para seguir el pedido, ver los candidatos y avisar si contrató.
 
 PROGRAMAS DE EMPLEO (los maneja la Dirección de Empleo de Tucumán; la oficina asesora para entrar; montos y condiciones se consultan en la oficina)

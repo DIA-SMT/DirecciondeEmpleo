@@ -1,0 +1,89 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#0b1a2e;overflow:hidden}canvas{display:block}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,cv=document.getElementById('c'),x=cv.getContext('2d');
+const AZ='#0066ff',CE='#2eb1ff',AM='#f4dc00',NAV='#0b1a2e',TAR='#11243d',BOR='#1f3554';
+let G=[];
+const ESC=[
+ {tipo:'intro'},
+ {t:'Cursos e inscripción',img:['b-cursos-pub'],f:[[.45,.5]],pts:['Inscripción desde la web','Cupos y lista de espera','Oficios, tecnología y más']},
+ {t:'El CV, con Migue',img:['c-cv','c-pdf'],f:[[.3,.6],[.5,.55]],pts:['Paso a paso, con preguntas simples','Migue mejora la redacción','Descarga en PDF']},
+ {t:'Práctica de entrevista',img:['d-entrevista'],f:[[.6,.65]],pts:['Por escrito, hablando o con cámara','Repregunta como en una entrevista real','Consejos al final, sin puntajes']},
+ {t:'Empresas con convenio',img:['e-empresas-pub','e-empresas'],f:[[.5,.4],[.5,.55]],pts:['Publican sus búsquedas','La oficina deriva candidatos','Siguen su pedido con un código'],prueba:1},
+ {t:'Seguimiento de la oficina',img:['f-panel','g-resultados-pub'],f:[[.4,.5],[.5,.5]],pts:['Cuántas personas consiguieron trabajo','En qué rubros y empresas','Controles a 3, 6 y 12 meses'],prueba:1},
+ {tipo:'fin'}
+];
+const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+const vid=s=>new Promise((ok,no)=>{const v=document.createElement('video');v.src=s;v.muted=true;v.loop=true;v.playsInline=true;v.oncanplay=()=>{v.oncanplay=null;ok(v)};v.onerror=no;v.load()});
+const caja=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
+const hoja=(X,Y,s)=>{x.beginPath();x.roundRect(X,Y,s,s,[s*.45,0,s*.45,0])};
+function lineas(t,max){const p=t.split(' '),L=[];let l='';for(const w of p){const n=l?l+' '+w:w;if(x.measureText(n).width>max&&l){L.push(l);l=w}else l=n}if(l)L.push(l);return L}
+const ease=u=>u<0?0:u>1?1:1-Math.pow(1-u,3);
+let I={},V={},LOGO,T=[],TOT=0;
+function migue(cx,cy,r,habla){const v=habla?V.habla:V.escucha;x.save();x.beginPath();x.arc(cx,cy,r+10,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle=AZ;x.fill();x.clip();
+ const s=Math.max(2*r/v.videoWidth,2*r/v.videoHeight)*1.04,w=v.videoWidth*s,h=v.videoHeight*s;x.drawImage(v,cx-w/2,cy-r*1.02,w,h);x.restore()}
+function sub(t,a){if(!t)return;x.font='500 32px Poppins';const L=lineas(t,1500);const h=L.length*44+30,y=H-28-h;x.globalAlpha=a*.92;caja((W-1640)/2,y,1640,h,26);x.fillStyle='rgba(6,14,28,.88)';x.fill();x.globalAlpha=a;x.fillStyle='#fff';x.textAlign='center';L.forEach((l,i)=>x.fillText(l,W/2,y+47+i*44));x.textAlign='left';x.globalAlpha=1}
+function fondo(){x.fillStyle=NAV;x.fillRect(0,0,W,H);const g=x.createRadialGradient(W*.85,-100,50,W*.85,-100,1100);g.addColorStop(0,'rgba(0,102,255,.35)');g.addColorStop(1,'rgba(0,102,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+function captura(e,u,D){const X=72,Y=146,w=1330,h=748;x.save();caja(X,Y,w,h,26);x.fillStyle=TAR;x.fill();x.clip();
+ const n=e.img.length,cut=D/n;
+ for(let k=0;k<n;k++){const a=k===0?1:ease((u-cut*k)/.6);if(a<=0)continue;const im=I[e.img[k]],[fx,fy]=e.f[k],loc=k===0?u:u-cut*k,z=1+.06*Math.min(1,loc/(cut+.6));
+  const sw=1892/z,sh=sw*9/16,sx=(1892-sw)*fx,sy=(1064-sh)*fy;x.globalAlpha=a;x.drawImage(im,sx,sy,sw,sh,X,Y,w,h);
+  }
+ x.restore();if(e.prueba){x.font='600 22px Poppins';const t='Datos de prueba',tw=x.measureText(t).width;caja(X+w-tw-40,84,tw+40,40,20);x.fillStyle='rgba(244,220,0,.14)';x.fill();x.fillStyle=AM;x.fillText(t,X+w-tw-20,112)}x.globalAlpha=1;caja(72,146,1330,748,26);x.strokeStyle=BOR;x.lineWidth=2;x.stroke()}
+function escena(i,u,D,habla,txt){const e=ESC[i],aIn=ease(u/.45),aOut=ease((D-u)/.35),a=Math.min(aIn,aOut);fondo();x.globalAlpha=a;
+ if(e.tipo==='intro'){const lw=360,lh=LOGO.height*lw/LOGO.width;x.drawImage(LOGO,96,80,lw,lh);migue(560,500,250,habla);
+  x.font='600 30px Poppins';x.fillStyle=CE;x.fillText('Municipalidad de San Miguel de Tucumán',920,330);
+  x.font='800 92px Poppins';x.fillStyle='#fff';x.fillText('Plataforma',916,440);x.fillText('de Empleo',916,545);
+  x.fillStyle=AM;caja(920,585,160*ease(u/1.2),8,4);x.fill();
+  x.font='500 34px Poppins';x.fillStyle='#c9d6e8';lineas('Dirección de Empleo y Emprendimientos',820).forEach((l,k)=>x.fillText(l,920,660+k*46));
+ }else if(e.tipo==='fin'){const lw=330,lh=LOGO.height*lw/LOGO.width;x.drawImage(LOGO,(W-lw)/2,70,lw,lh);migue(W/2,450,190,habla);
+  x.textAlign='center';x.font='800 84px Poppins';x.fillStyle='#fff';x.fillText('Del curso al trabajo',W/2,760);
+  x.fillStyle=AM;caja(W/2-80,790,160,8,4);x.fill();x.font='500 32px Poppins';x.fillStyle='#c9d6e8';
+  x.fillText('Dirección de Empleo y Emprendimientos · Av. Juan B. Justo 951 · Lunes a viernes de 8 a 13 h',W/2,860);x.textAlign='left';
+ }else{hoja(72,62,62);x.fillStyle=AM;x.fill();x.font='700 34px Poppins';x.fillStyle=NAV;x.textAlign='center';x.fillText(String(i),103,105);x.textAlign='left';
+  x.font='700 52px Poppins';x.fillStyle='#fff';x.fillText(e.t,156,112);captura(e,u,D);migue(1661,320,160,habla);
+  x.font='600 29px Poppins';let y=575;e.pts.forEach((p,k)=>{const b=ease((u-.5-k*.55)/.5);if(b<=0)return;x.globalAlpha=a*b;const L=lineas(p,330);hoja(1474,y-30,34);x.fillStyle=AM;x.fill();
+   x.strokeStyle=NAV;x.lineWidth=4;x.beginPath();x.moveTo(1482,y-13);x.lineTo(1489,y-6);x.lineTo(1500,y-20);x.stroke();x.fillStyle='#fff';L.forEach((l,j)=>x.fillText(l,1524,y+j*40));y+=L.length*40+34});x.globalAlpha=a}
+ sub(txt,a*(txt?1:0));x.globalAlpha=1}
+async function preparar(){G=await (await fetch('guion.json')).json();
+ for(const e of ESC)for(const s of e.img||[])I[s]=await img(s+'.png');LOGO=await img('logo.webp');
+ V.habla=await vid('migue-habla.mp4');V.escucha=await vid('migue-escucha.mp4');await V.habla.play();await V.escucha.play();
+ await document.fonts.load('800 80px Poppins');await document.fonts.load('700 50px Poppins');await document.fonts.load('600 30px Poppins');await document.fonts.load('500 30px Poppins');
+ const ac=new AudioContext({sampleRate:48000});await ac.resume();const B=[];for(let i=0;i<G.length;i++)B.push(await ac.decodeAudioData(await (await fetch('v'+(i+1)+'.wav')).arrayBuffer()));
+ let t=.3;T=B.map((b,i)=>{const s=t,v=s+(i?0.35:0.6),fin=v+b.duration+(i===B.length-1?1.8:.5);t=fin;return{s,v,d:b.duration,fin}});TOT=t;return{ac,B}}
+function cuadro(now){const i=T.findIndex(q=>now<q.fin),k=i<0?T.length-1:i,q=T[k];const u=Math.max(0,now-q.s),habla=now>=q.v&&now<q.v+q.d;
+ escena(k,u,q.fin-q.s,habla,now>=q.v-.1?G[k]:'');x.fillStyle=AM;x.fillRect(0,H-6,W*Math.min(1,now/TOT),6)}
+window.vista=async t=>{if(!T.length)await preparar();cuadro(t);return TOT};
+window.grabar=async()=>{const {ac,B}=await preparar();const dest=ac.createMediaStreamDestination();
+ const st=cv.captureStream(30);st.addTrack(dest.stream.getAudioTracks()[0]);
+ const tipos=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus'];const tipo=tipos.find(t=>MediaRecorder.isTypeSupported(t));
+ const mr=new MediaRecorder(st,{mimeType:tipo,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3});const partes=[];mr.ondataavailable=e=>e.data.size&&partes.push(e.data);
+ for(let t=0;t<TOT;t+=.5){cuadro(t);await new Promise(r=>requestAnimationFrame(r))}
+ cuadro(0);mr.start(500);{const h=performance.now()+1500;await new Promise(fin=>{const p=()=>{cuadro(0);performance.now()<h?requestAnimationFrame(p):fin()};requestAnimationFrame(p)})}
+ const T0=ac.currentTime+.1;
+ B.forEach((b,i)=>{const s=ac.createBufferSource();s.buffer=b;s.connect(dest);s.start(T0+T[i].v)});
+ let caidos=0,ult=0;await new Promise(fin=>{const paso=()=>{const now=ac.currentTime-T0;if(now-ult>.05&&ult)caidos++;ult=now;cuadro(Math.max(0,now));if(now<TOT)requestAnimationFrame(paso);else fin()};requestAnimationFrame(paso)});
+ await new Promise(r=>setTimeout(r,400));const parado=new Promise(r=>mr.onstop=r);mr.stop();await parado;
+ const blob=new Blob(partes,{type:tipo});await fetch('/guardar?ext='+(tipo.includes('mp4')?'mp4':'webm'),{method:'POST',body:blob});return {tipo,TOT,caidos,bytes:blob.size}};
+// cuadro por cuadro, con tiempos exactos (sin grabar en vivo)
+window.exportar=async()=>{const {B}=await preparar();const FPS=30,N=Math.ceil(TOT*FPS);V.habla.pause();V.escucha.pause();
+ const vch=[],ach=[];let vdesc=null,adesc=null,err=null;
+ const ve=new VideoEncoder({output:(ch,m)=>{if(m&&m.decoderConfig&&m.decoderConfig.description&&!vdesc)vdesc=[...new Uint8Array(m.decoderConfig.description)];const d=new Uint8Array(ch.byteLength);ch.copyTo(d);vch.push({ts:ch.timestamp,key:ch.type==='key',d})},error:e=>err=e});
+ ve.configure({codec:'avc1.640028',width:W,height:H,bitrate:7e6,framerate:FPS,avc:{format:'avc'},latencyMode:'quality'});
+ for(let i=0;i<N;i++){const t=i/FPS,k0=T.findIndex(q=>t<q.fin),q=T[k0<0?T.length-1:k0],habla=t>=q.v&&t<q.v+q.d,v=habla?V.habla:V.escucha,ct=t%(v.duration-.05);
+  if(Math.abs(v.currentTime-ct)>1e-3){v.currentTime=ct;await new Promise(r=>v.onseeked=r)}
+  cuadro(t);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(f,{keyFrame:i%60===0});f.close();
+  while(ve.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(err)throw err}
+ await ve.flush();
+ const len=Math.ceil(TOT*48000),oc=new OfflineAudioContext(1,len,48000);B.forEach((b,i)=>{const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start(T[i].v)});const mix=await oc.startRendering();
+ const ae=new AudioEncoder({output:(ch,m)=>{if(m&&m.decoderConfig&&m.decoderConfig.description&&!adesc)adesc=[...new Uint8Array(m.decoderConfig.description)];const d=new Uint8Array(ch.byteLength);ch.copyTo(d);ach.push({ts:ch.timestamp,dur:ch.duration,d})},error:e=>err=e});
+ ae.configure({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:1,bitrate:160000});
+ const dat=mix.getChannelData(0);for(let o=0;o<len;o+=1024){const n=Math.min(1024,len-o);ae.encode(new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:1,timestamp:Math.round(o*1e6/48000),data:dat.slice(o,o+n)}))}
+ await ae.flush();if(err)throw err;
+ const cab=new TextEncoder().encode(JSON.stringify({fps:FPS,w:W,h:H,vdesc,adesc,v:vch.map(c=>({ts:c.ts,key:c.key,n:c.d.length})),a:ach.map(c=>({ts:c.ts,dur:c.dur,n:c.d.length}))}));
+ const largo=new Uint8Array(4);new DataView(largo.buffer).setUint32(0,cab.length);
+ await fetch('/guardar?ext=bin',{method:'POST',body:new Blob([largo,cab,...vch.map(c=>c.d),...ach.map(c=>c.d)])});
+ return {cuadros:vch.length,audio:ach.length,TOT}};
+</script></body></html>

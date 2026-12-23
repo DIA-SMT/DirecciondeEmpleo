@@ -31,9 +31,9 @@ async function conectar() {
 // nombre en el programa → columna y tipo
 const T = {
   cursos: { id: ['id'], n: ['nombre'], of: ['oficio'], cat: ['categoria'], lin: ['linea'], cupo: ['cupo'], dias: ['dias'], inicio: ['inicio'], ed: ['ultima_edicion'], sede: ['sede'], elim: ['eliminado'], orden: ['orden'] },
-  empresas: { id: ['id'], n: ['nombre'], r: ['rubro'], desde: ['desde'] },
+  empresas: { id: ['id'], n: ['nombre'], r: ['rubro'], desde: ['desde'], cuit: ['cuit'], rs: ['razon_social'], ver: ['verificada', 'json'] },
   vacantes: { id: ['id'], e: ['empresa_id'], p: ['puesto'], o: ['oficio'], c: ['cantidad'], cub: ['cubiertos'] },
-  pedidos: { id: ['id'], st: ['estado'], n: ['empresa'], r: ['rubro'], ct: ['contacto'], tel: ['telefono'], p: ['puesto'], o: ['oficio'], c: ['cantidad'], f: ['fecha', 'fecha'], v: ['vacante_id'] },
+  pedidos: { id: ['id'], st: ['estado'], n: ['empresa'], r: ['rubro'], ct: ['contacto'], tel: ['telefono'], p: ['puesto'], o: ['oficio'], c: ['cantidad'], f: ['fecha', 'fecha'], v: ['vacante_id'], cuit: ['cuit'], rs: ['razon_social'], cargo: ['cargo'], chk: ['controles', 'json'] },
   personas: {
     id: ['id'], n: ['nombre'], dni: ['dni'], tel: ['telefono'], mail: ['correo'], nac: ['nacimiento'], bar: ['barrio'], acepto: ['acepto_datos', 'fecha'],
     cv: ['cv', 'json'], cvOk: ['cv_listo'], int: ['postulaciones', 'json'], rech: ['rechazos', 'json'], et: ['etapa'], emp: ['empresa_id'], vac: ['vacante_id'],

@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import { cifrar } from './util.mjs';
 import { abrirBase } from './base.mjs';
 import { servidor, base, TOTAL } from './servidor.mjs';
+import { enviados } from './correo.mjs';
+process.env.CORREO_SMTP = 'prueba'; // los correos quedan en memoria: no sale nada
 
 let url, ia, pedidos = [], contesta, estadoIa = 200;
 const escuchando = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
@@ -63,6 +65,19 @@ test('CV: listado de escuelas, institutos y facultades', async () => {
   for (const b of [1, 2, 4, 8]) assert.ok(j.esc.some(x => x[2] & b));
 });
 
+test('imágenes de Migue y jsPDF se sirven aparte de la página', async () => {
+  const pag = await (await fetch(url + '/')).text();
+  assert.ok(!pag.includes('jsPDF - PDF Document') && !/hola:'data:/.test(pag));
+  for (const p of ['hola', 'normal', 'entrevista', 'entrevistaC', 'piensa', 'feliz']) {
+    const r = await fetch(url + '/migue/' + p + '.webp');
+    assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/webp');
+    assert.equal(Buffer.from(await r.arrayBuffer()).subarray(8, 12).toString(), 'WEBP');
+    assert.ok(pag.includes(`migue/${p}.webp`));
+  }
+  const js = await fetch(url + '/js/jspdf.min.js');
+  assert.equal(js.status, 200); assert.ok((await js.text()).includes('jsPDF=M'));
+});
+
 test('oficios: lista del INET y sin repetidos', async () => {
   const L = await (await fetch(url + '/api/oficios')).json();
   assert.ok(L.length > 50); assert.ok(L.some(([n]) => n === 'Cocinero/a'));
@@ -118,13 +133,49 @@ test('cupos, lista de espera, reapertura y cancelación', async () => {
   r = await of.hacer('eliminarCurso', { c: nuevo.id }); assert.equal(persona(r, '31000001').cs.length, 0); assert.ok(r.datos.elim.some(x => x.id === nuevo.id));
 });
 
+// CUIT inventados, con el último número bien calculado
+const cuitDe = n => { for (let i = n * 100; ; i++) { const d = '30' + String(i).padStart(8, '0'), v = (11 - [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((a, k, j) => a + k * d[j], 0) % 11) % 11; if (v < 10) return d + v; } };
+const EMP = n => ({ cuit: cuitDe(n), rs: 'Prueba SRL', cargo: 'Titular' });
+const controlar = async (of, id) => { for (const k of ['arca', 'tel', 'conv']) await of.hacer('revisarPedido', { id, k, v: true, tel: '3815550001' }); };
+
+test('empresas: CUIT y verificación antes de aprobar', async () => {
+  const of = await entrarOficina(), emp = navegador(), pedir = o => emp('empresa/pedir', { n: 'Vidrios Prueba', r: 'Industria', ct: 'Contacto', tel: '3815550009', p: 'Ayudante', o: 'Vidriero', c: 1, ...EMP(50), ...o });
+  for (const cuit of ['', '30-12345678-0', '99123456789', '3012345']) assert.equal((await pedir({ cuit })).estado, 400, cuit);
+  assert.equal((await pedir({ rs: '' })).estado, 400);
+  const sol = (r, id) => r.datos.sol.find(x => x.id === id), hacer = (id, k, o) => of.hacer('revisarPedido', { id, k, v: true, ...o });
+  // empresa nueva: los tres controles
+  const a = (await pedir({})).pedido; assert.ok(!('cuit' in a));
+  assert.equal((await of.hacer('aprobarPedido', { id: a.id })).estado, 409, 'sin controles');
+  assert.equal((await hacer(a.id, 'tel', { tel: '123' })).estado, 400, 'falta el teléfono'); assert.equal((await hacer(a.id, 'otro')).estado, 400);
+  await hacer(a.id, 'arca'); let r = await hacer(a.id, 'tel', { tel: '3815550001' }); assert.equal(sol(r, a.id).caso.falta, 1);
+  assert.equal((await of.hacer('aprobarPedido', { id: a.id })).estado, 409, 'falta el convenio');
+  await hacer(a.id, 'conv'); r = await of.hacer('aprobarPedido', { id: a.id });
+  const e = r.datos.emp.find(x => x.n === 'Vidrios Prueba'); assert.deepEqual([e.cuit.replace(/-/g, ''), e.ver.por, e.ver.tel], [cuitDe(50), 'equipo@example.com', '381 555 0001']);
+  // mismo nombre con otro CUIT: no se aprueba
+  const b = (await pedir({ n: 'VIDRIOS PRUEBA S.A.', ...EMP(51) })).pedido; assert.equal((await hacer(b.id, 'arca')).estado, 400); assert.equal((await of.hacer('aprobarPedido', { id: b.id })).estado, 409);
+  // mismo CUIT, aunque cambie el nombre: se confirma con el teléfono registrado, no con el que manden
+  const c = (await pedir({ n: 'Otro nombre' })).pedido; assert.equal((await of.hacer('aprobarPedido', { id: c.id })).estado, 409);
+  r = await hacer(c.id, 'tel', { tel: '3815559999' }); assert.equal(sol(r, c.id).chk.telv, '381 555 0001');
+  r = await of.hacer('aprobarPedido', { id: c.id }); assert.equal(r.datos.emp.filter(x => x.cuit === e.cuit).length, 1); assert.equal(r.datos.vac.at(-1).e, e.id);
+  // a mano: también pide los controles, y no repite CUIT
+  const m = { n: 'Telas Prueba', r: 'Textil', desde: 2026, tel: '3815550002', ...EMP(52) }, chk = { arca: true, tel: true, conv: true };
+  assert.equal((await of.hacer('empresa', m)).estado, 400); assert.equal((await of.hacer('empresa', { ...m, chk, cuit: cuitDe(50) })).estado, 409);
+  // cargada antes de que se pidiera el CUIT: primero se verifica
+  await base.cambiar(S => { S.empresas.push({ id: 'vieja', n: 'Vieja Prueba', r: 'Otro', desde: 2020 }); });
+  const d = (await pedir({ n: 'Vieja Prueba', ...EMP(53) })).pedido; assert.match((await of.hacer('aprobarPedido', { id: d.id })).error, /verificarla/);
+  await of.hacer('verificarEmpresa', { e: 'vieja', rs: 'Vieja SA', tel: '3815550003', cuit: cuitDe(53), chk });
+  await hacer(d.id, 'tel'); assert.equal((await of.hacer('aprobarPedido', { id: d.id })).datos.vac.at(-1).e, 'vieja');
+  assert.ok(!JSON.stringify(await navegador()('datos')).includes(e.cuit), 'el CUIT no es público');
+});
+
 test('del curso al trabajo, con el código de la empresa', async () => {
   const of = await entrarOficina(), n = navegador(), emp = navegador();
   const id = (await n('cuenta/crear', alta('32000001', { n: 'Ana Prueba' }))).datos.id;
   await of.hacer('curso', { id: 'carp', n: 'Auxiliar en Carpintería · Comisión 1', of: 'Carpintero', cat: 'Oficios', sede: 'x', cupo: 10 });
   await n.hacer('inscribir', { c: 'carp' }); await of.hacer('marcar', { p: id, c: 'carp', st: 'fin' });
-  let { pedido } = await emp('empresa/pedir', { n: 'Maderas Prueba SRL', r: 'Industria', ct: 'Contacto', tel: '+54 9 381 555-0009', p: 'Ayudante', o: 'carpinteros', c: 1 });
+  let { pedido } = await emp('empresa/pedir', { n: 'Maderas Prueba SRL', r: 'Industria', ct: 'Contacto', tel: '+54 9 381 555-0009', p: 'Ayudante', o: 'carpinteros', c: 1, ...EMP(1) });
   assert.match(pedido.id, /^EMP-[A-Z2-9]{4}-[A-Z2-9]{4}$/); assert.equal((await emp('empresa/ver', { cod: 'EMP-1234' })).estado, 404);
+  await controlar(of, pedido.id);
   let r = await of.hacer('aprobarPedido', { id: pedido.id }); assert.equal((await of.hacer('aprobarPedido', { id: pedido.id })).estado, 409);
   const v = r.datos.vac.at(-1); assert.equal(v.o, 'Carpintero'); assert.equal((await of.hacer('empresa', { n: 'maderas prueba', r: 'Industria', desde: 2026 })).estado, 409);
   assert.equal((await n.hacer('postular', { v: v.id })).estado, 409, 'sin CV');
@@ -194,6 +245,65 @@ test('Migue: solo con cuenta, sin datos personales, con límites', async () => {
   estadoIa = 401; const k = pedidos.length, r = await n('entrevista/cierre', { puesto: 'X', charla }); assert.equal(r.estado, 502); assert.ok(!/401|OpenRouter/.test(r.error)); assert.equal(pedidos.length, k + 1, 'un 401 no se reintenta'); estadoIa = 200;
   process.env.TOPE_USD_DIA = '0.001'; assert.equal((await n('entrevista/cierre', { puesto: 'X', charla })).estado, 503); delete process.env.TOPE_USD_DIA;
   process.env.MAX_PEDIDOS = '1'; assert.equal((await n('entrevista/cierre', { puesto: 'X', charla })).estado, 429); delete process.env.MAX_PEDIDOS;
+});
+
+test('avisos por correo: curso, derivación y respuesta de la empresa', async () => {
+  const of = await entrarOficina(), n = navegador(), espera = () => new Promise(r => setTimeout(r, 50));
+  const id = (await n('cuenta/crear', alta('37000001', { n: 'Rita Prueba' }))).datos.id, mail = 'p37000001@example.com';
+  const de = t => enviados.filter(x => x.para === mail && x.tipo === t), c = { n: 'Taller de Correos', of: 'Electricista', cat: 'Oficios', sede: 'x' };
+  assert.equal((await n('datos')).correo, true);
+  c.id = (await of.hacer('curso', c)).datos.cursos.find(x => x.n === c.n).id; await n.hacer('inscribir', { c: c.id }); await espera();
+  assert.equal(enviados.filter(x => x.para === mail).length, 0, 'anotarse no manda correo');
+  await of.hacer('curso', { ...c, cupo: 5, inicio: '2027-03-08' }); await espera();
+  assert.equal(de('curso').length, 1); assert.match(de('curso')[0].subject, /Se confirmó tu lugar en Taller de Correos/); assert.match(de('curso')[0].text, /8 de marzo de 2027/);
+  assert.match(de('curso')[0].text, /^Hola, Rita:/); assert.ok(!de('curso')[0].text.includes('37000001'), 'sin DNI');
+  await of.hacer('marcar', { p: id, c: c.id, st: 'fin' }); await espera(); assert.match(de('termino')[0].text, /Armar mi CV/);
+  let r = await of.hacer('empresa', { n: 'Correo Prueba', r: 'Industria', desde: 2026, tel: '3815550004', ...EMP(60), chk: { arca: true, tel: true, conv: true } }); const e = r.datos.emp.at(-1).id;
+  r = await of.hacer('vacante', { e, puesto: 'Ayudante de correos', o: 'Electricista', cant: 2 }); const v = r.datos.vac.at(-1).id;
+  await of.hacer('derivar', { p: id, v }); await espera();
+  assert.match(de('derivacion')[0].subject, /Te derivamos a Correo Prueba/); assert.match(de('derivacion')[0].html, /Ayudante de correos/);
+  await of.hacer('noQuedo', { p: id }); await espera(); assert.equal(de('noquedo').length, 1);
+  await of.hacer('derivar', { p: id, v }); await of.hacer('consiguio', { p: id }); await espera();
+  assert.equal(de('derivacion').length, 2); assert.match(de('trabajo')[0].subject, /Empezaste a trabajar en Correo Prueba/);
+  assert.ok(enviados.every(x => !/<script/i.test(x.html)));
+});
+
+test('contraseña olvidada: enlace por correo, una sola vez', async () => {
+  const n = navegador(), x = navegador(), mail = 'p37000002@example.com';
+  await n('cuenta/crear', alta('37000002', { n: 'Teo Prueba' }));
+  const antes = enviados.length;
+  let r = await x('cuenta/olvide', { mail: 'nadie@example.com' }); const igual = r.msg; assert.equal(r.estado, 200); assert.equal(enviados.length, antes, 'sin cuenta no sale nada');
+  r = await x('cuenta/olvide', { mail: mail.toUpperCase() }); assert.equal(r.msg, igual, 'misma respuesta, haya o no cuenta');
+  await new Promise(z => setTimeout(z, 50));
+  const m = enviados.at(-1); assert.equal(m.para, mail); assert.equal(m.tipo, 'clave');
+  const token = m.text.match(/#clave-nueva=([\w-]+)/)[1];
+  assert.equal((await x('cuenta/clave-nueva', { token, clave: 'corta' })).estado, 400);
+  assert.equal((await x('cuenta/clave-nueva', { token: 'inventado', clave: 'nueva-clave-1' })).estado, 400);
+  r = await x('cuenta/olvide', { mail }); await new Promise(z => setTimeout(z, 50));
+  const token2 = enviados.at(-1).text.match(/#clave-nueva=([\w-]+)/)[1];
+  assert.equal((await x('cuenta/clave-nueva', { token, clave: 'nueva-clave-1' })).estado, 400, 'el enlace anterior ya no vale');
+  r = await x('cuenta/clave-nueva', { token: token2, clave: 'nueva-clave-1' }); assert.equal(r.estado, 200); assert.equal(r.datos.rol, 'vecino');
+  assert.equal((await x('cuenta/clave-nueva', { token: token2, clave: 'otra-clave-2' })).estado, 400, 'una sola vez');
+  assert.ok(!(await n('datos')).rol, 'se cerraron las otras sesiones');
+  assert.equal((await navegador()('cuenta/entrar', { mail, clave: 'secreta-123' })).estado, 401);
+  assert.equal((await navegador()('cuenta/entrar', { mail, clave: 'nueva-clave-1' })).estado, 200);
+  for (let i = 0; i < 2; i++) await x('cuenta/olvide', { mail });
+  assert.equal((await x('cuenta/olvide', { mail })).estado, 429);
+});
+
+test('uso de Migue: cuenta veces y personas, sin lo dicho, y solo lo ve la oficina', async () => {
+  const of = await entrarOficina(), sum = (d, t) => d.uso.dias.filter(x => x[1] === t).reduce((a, x) => a + x[2], 0), espera = () => new Promise(r => setTimeout(r, 150));
+  const a = (await of('datos')), n = navegador(); await n('cuenta/crear', alta('36000001'));
+  contesta = '{"responde":true,"reaccion":"Bien.","pregunta":"¿Y después?"}';
+  await n('entrevista/pregunta', { puesto: 'X', charla: [{ p: 'a', r: 'secreto-que-no-se-guarda' }], modo: 'oral' });
+  await n('entrevista/pregunta', { puesto: 'X', charla: [{ p: 'a', r: 'b' }, { p: 'c', r: 'd' }], modo: 'oral' });
+  contesta = '{"bien":["a"],"mejorar":["b"],"ejemplo":null}'; await n('entrevista/cierre', { puesto: 'X', charla: [{ p: 'a', r: 'b' }] }); await espera();
+  const d = await of('datos');
+  assert.deepEqual(['entrevista', 'entrevista-oral', 'entrevista-fin'].map(t => sum(d, t) - sum(a, t)), [1, 1, 1], 'una práctica empezada, en voz, y terminada');
+  assert.equal(d.uso.personas.entrevista - (a.uso.personas.entrevista || 0), 1);
+  assert.ok(!JSON.stringify(d.uso).includes('secreto') && !JSON.stringify(d.uso).includes('36000001'), 'no guarda lo dicho ni quién');
+  assert.equal((await n('datos')).uso, undefined, 'la persona no lo ve'); assert.equal((await navegador()('datos')).uso, undefined);
+  assert.ok((await of('accion', { a: 'curso', n: 'Taller', of: 'Electricista', cat: 'Oficios', sede: 'x' })).datos.uso, 'llega también después de cada cambio');
 });
 
 test('freno a quien prueba contraseñas', async () => {

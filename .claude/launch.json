@@ -21,6 +21,20 @@
       "env": {
         "BASE_LOCAL": "servidor/.base-local"
       }
+    },
+    {
+      "name": "migue-correo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file-if-exists=servidor/.env",
+        "servidor/servidor.mjs"
+      ],
+      "port": 8130,
+      "env": {
+        "BASE_LOCAL": "servidor/.base-local",
+        "CORREO_SMTP": "prueba",
+        "SITIO": "http://localhost:8130"
+      }
     }
   ]
 }

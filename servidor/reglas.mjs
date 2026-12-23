@@ -1,6 +1,6 @@
 // Reglas de la oficina: cupos, espera, derivaciones, contrataciones y qué datos ve cada uno. Es el único lugar donde cambian.
 import { OFICIOS } from './oficios.mjs';
-import { Aviso, azar, codigo, texto, parrafo, entero, dniDe, telefono, nombre, correo } from './util.mjs';
+import { Aviso, azar, codigo, texto, parrafo, entero, dniDe, cuitDe, telefono, nombre, correo } from './util.mjs';
 
 export const RUBROS = ['Comercio minorista', 'Construcción', 'Energía solar', 'Gastronomía', 'Gráfica', 'Industria', 'Seguridad', 'Servicios', 'Servicios digitales', 'Textil', 'Otro'];
 export const CATEGORIAS = ['Oficios', 'Emprender', 'Tecnología (COPIT)', 'Orientación laboral'];
@@ -56,6 +56,22 @@ export function reglas(S, por = '') {
     log(p, (sigue ? 'Se corrigió la empresa: ' : 'Consiguió trabajo en ') + nomEmp(p) + (x ? ', ' + x.p : ''));
   };
   const enDerivacion = id => { const p = persona(id); if (p.et !== 3) throw new Aviso(409, 'Esa derivación ya se resolvió.'); return p; };
+
+  // Verificar que una empresa sea real: el CUIT dice cuál es (el nombre lo puede escribir cualquiera) y la oficina confirma el resto.
+  // Empresa nueva: ARCA, llamado y convenio. Si el CUIT ya tiene convenio alcanza con llamar al teléfono registrado.
+  const CONTROLES = ['arca', 'tel', 'conv'];
+  const caso = x => {
+    const y = x.cuit && S.empresas.find(e => e.cuit === x.cuit), z = y ? null : empIgual(x.n);
+    const traba = !x.cuit ? 'Este pedido no tiene CUIT. Descartalo y pedile a la empresa que lo mande de nuevo.'
+      : z ? (z.cuit ? `${z.n} ya tiene convenio con otro CUIT (${z.cuit}). Puede ser alguien que usa su nombre: no se puede aprobar.` : `${z.n} ya tiene convenio, pero falta verificarla. Verificala primero en el padrón, con su CUIT.`) : '';
+    const pide = traba ? [] : y ? ['tel'] : CONTROLES;
+    return { e: y?.id || null, tel: y?.ver?.tel || '', traba, pide, falta: pide.filter(k => !x.chk?.[k]).length };
+  };
+  const verificacion = b => {
+    if (!CONTROLES.every(k => b.chk?.[k] === true)) throw new Aviso(400, 'Completá los tres controles antes de guardar.');
+    const cuit = cuitDe(b.cuit), y = S.empresas.find(e => e.cuit === cuit); if (y) throw new Aviso(409, `Ese CUIT ya es de ${y.n}.`);
+    return { cuit, rs: texto(b.rs, 120, 'Falta la razón social.'), ver: { f: Date.now(), por, tel: telefono(b.tel) } };
+  };
 
   const canonO = t => [...S.cursos.map(c => c.of), ...S.vacantes.map(v => v.o), ...OFICIOS.map(o => o[0])].find(o => llave(o) === llave(t)) || t[0].toUpperCase() + t.slice(1);
   const empIgual = n => S.empresas.find(e => llaveE(e.n) === llaveE(n));
@@ -188,8 +204,19 @@ export function reglas(S, por = '') {
 
     empresa(b) {
       const n = texto(b.n, 120, 'Falta el nombre de la empresa.'); if (empIgual(n)) throw new Aviso(409, 'Esa empresa ya tiene convenio.');
-      S.empresas.push({ id: 'e' + azar(), n, r: rubro(b.r), desde: entero(b.desde, 1990, new Date().getFullYear(), 'Revisá el año del convenio.') });
+      S.empresas.push({ id: 'e' + azar(), n, r: rubro(b.r), desde: entero(b.desde, 1990, new Date().getFullYear(), 'Revisá el año del convenio.'), ...verificacion(b) });
       return n + ' se sumó al convenio';
+    },
+    verificarEmpresa(b) {
+      const e = de(S.empresas, b.e, 'Esa empresa ya no está.'); if (e.ver) throw new Aviso(409, 'Esa empresa ya está verificada.');
+      Object.assign(e, verificacion(b)); return e.n + ' quedó verificada';
+    },
+    revisarPedido(b) {
+      const x = de(S.pedidos, b.id, 'Ese pedido ya no está.'); if (x.st !== 'rec') throw new Aviso(409, 'Ese pedido ya se resolvió.');
+      const k = caso(x); if (!k.pide.includes(b.k)) throw new Aviso(400, k.traba || 'Ese control no corresponde.');
+      const c = { ...x.chk, [b.k]: b.v === true };
+      if (b.k === 'tel') { if (c.tel) c.telv = k.e ? k.tel : telefono(b.tel); else delete c.telv; }
+      x.chk = c;
     },
     vacante(b) {
       if (!empresa(b.e)) throw new Aviso(400, 'Elegí la empresa.');
@@ -198,7 +225,9 @@ export function reglas(S, por = '') {
     },
     aprobarPedido(b) {
       const x = de(S.pedidos, b.id, 'Ese pedido ya no está.'); if (x.st !== 'rec') throw new Aviso(409, 'Ese pedido ya se resolvió.');
-      const y = empIgual(x.n), e = y || { id: 'e' + azar(), n: x.n, r: x.r, desde: new Date().getFullYear() };
+      const k = caso(x); if (k.traba) throw new Aviso(409, k.traba);
+      if (k.falta) throw new Aviso(409, 'Falta completar la verificación de la empresa.');
+      const y = empresa(k.e), e = y || { id: 'e' + azar(), n: x.n, r: x.r, desde: new Date().getFullYear(), cuit: x.cuit, rs: x.rs, ver: { f: Date.now(), por, tel: x.chk.telv } };
       if (!y) S.empresas.push(e);
       const v = { id: 'v' + azar(), e: e.id, p: x.p, o: canonO(x.o), c: x.c, cub: 0 };
       S.vacantes.push(v); x.v = v.id; x.st = 'pub';
@@ -222,6 +251,7 @@ export function reglas(S, por = '') {
       const x = {
         st: 'rec', n: texto(b.n, 120, 'Falta el nombre de la empresa.'), r: rubro(b.r), ct: nombre(b.ct, false), tel: String(b.tel).includes('@') ? correo(b.tel) : telefono(b.tel),
         p: texto(b.p, 120, 'Falta el puesto.'), o: canonO(texto(b.o, 80, 'Falta el oficio.')), c: entero(b.c, 1, 200, 'Revisá la cantidad.'), f: Date.now(), v: null,
+        cuit: cuitDe(b.cuit), rs: texto(b.rs, 120, 'Falta la razón social.'), cargo: texto(b.cargo, 80, 'Falta tu cargo en la empresa.'), chk: {},
       };
       do x.id = 'EMP-' + codigo(4) + '-' + codigo(4); while (S.pedidos.some(y => y.id === x.id));
       S.pedidos.push(x); return x.id;
@@ -254,7 +284,7 @@ export function reglas(S, por = '') {
         emp: S.empresas.filter(e => e.id === p.emp || vac.some(v => v.e === e.id)).map(({ id, n, r }) => ({ id, n, r })),
       });
     } else if (quien?.equipo) {
-      Object.assign(d, { rol: 'oficina', nombre: quien.equipo.nombre, elim: S.cursos.filter(c => c.elim).map(conCupo), pers: S.personas.map(p => ({ ...p, edad: edadDe(p.nac) })), vac: S.vacantes, emp: S.empresas, sol: S.pedidos });
+      Object.assign(d, { rol: 'oficina', nombre: quien.equipo.nombre, mail: quien.equipo.correo, elim: S.cursos.filter(c => c.elim).map(conCupo), pers: S.personas.map(p => ({ ...p, edad: edadDe(p.nac) })), vac: S.vacantes, emp: S.empresas, sol: S.pedidos.map(x => (x.st === 'rec' ? { ...x, caso: caso(x) } : x)) });
     }
     return d;
   };

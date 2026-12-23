@@ -11,6 +11,7 @@ import { INFO, listaCursos } from './ayuda.mjs';
 import { abrirBase } from './base.mjs';
 import { reglas } from './reglas.mjs';
 import { Aviso, texto, correo, clave, cifrar, coincide, huella, codigo } from './util.mjs';
+import { hayCorreo, mandar, foto, avisosDe, correoClave, SITIO } from './correo.mjs';
 
 export const TOTAL = 4; // preguntas por práctica de entrevista
 const MAX_AUDIO = 5_000_000; // 90 segundos en WAV de 16 kHz, en base64, son unos 3,9 MB
@@ -18,6 +19,17 @@ const MIN = 60_000, HORA = 60 * MIN, DIA = 24 * HORA;
 const PROD = process.env.NODE_ENV === 'production', GALLETA = PROD ? '__Host-empleo' : 'empleo';
 
 export const base = await abrirBase();
+// Avisos por correo: cada cambio se compara con cómo estaba cada persona antes; los correos salen recién cuando el cambio quedó guardado
+{
+  const cambiar = base.cambiar;
+  base.cambiar = fn => {
+    if (!hayCorreo()) return cambiar(fn);
+    let L = [];
+    const r = cambiar(S => { const antes = foto(S), s = fn(S); L = avisosDe(antes, S); return s; });
+    r.then(() => { for (const [para, tipo, d] of L) mandar(para, tipo, d); }, () => {});
+    return r;
+  };
+}
 
 // ---------- límites, en memoria
 const intentos = new Map();
@@ -103,6 +115,29 @@ const MIGUE = {
   },
 };
 
+// ---------- uso de Migue, para el tablero de la oficina: cuántas veces por día y cuántas personas distintas.
+// No se guarda nada de lo que se dijo ni se muestra quién lo usó.
+const MODOS = ['escrito', 'oral', 'camara'];
+const hoyAR = () => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10); // día en Tucumán
+function contar(tipo, persona) {
+  base.q('insert into uso values ($1, $2, 1) on conflict (dia, tipo) do update set n = uso.n + 1', [hoyAR(), tipo]).catch(e => console.error('uso', e.message));
+  if (persona) base.q('insert into uso_personas values ($1, $2) on conflict do nothing', [tipo, persona]).catch(() => {});
+}
+function contarMigue(ruta, b, persona) {
+  if (ruta === '/api/entrevista/pregunta' && Array.isArray(b.charla) && b.charla.filter(x => x?.x !== true).length === 1) {
+    contar('entrevista', persona); if (MODOS.includes(b.modo)) contar('entrevista-' + b.modo);
+  }
+  if (ruta === '/api/entrevista/cierre') contar('entrevista-fin', persona);
+  if (ruta === '/api/cv/mejorar') contar('cv', persona);
+}
+// la oficina recibe además el uso de Migue
+const verTodo = async yo => { const d = ver(yo); if (d.rol === 'oficina') d.uso = await usoDe(); return d; };
+async function usoDe() {
+  const dias = await base.q("select to_char(dia, 'YYYY-MM-DD') as d, tipo, n from uso where dia > current_date - 400 order by dia");
+  const per = await base.q('select tipo, count(*)::int as n from uso_personas group by tipo');
+  return { dias: dias.map(r => [r.d, r.tipo, Number(r.n)]), personas: Object.fromEntries(per.map(r => [r.tipo, Number(r.n)])) };
+}
+
 // ---------- chat de ayuda: abierto a cualquiera, con límite por conexión y el mismo tope diario
 async function ayuda(q) {
   const b = await cuerpo(q, 30_000), yo = await quienEs(q), ip = ipDe(q);
@@ -113,6 +148,7 @@ async function ayuda(q) {
   if (charla.at(-1)?.de !== 'p') throw new Aviso(400, 'Escribí tu pregunta.');
   const { usd, ...salida } = await ayudar({ charla, info: INFO, cursos: listaCursos(ver(null).cursos), conCuenta: Boolean(yo?.persona) });
   gastado += usd; console.log(new Date().toISOString(), '/api/ayuda', 200, 'usd', usd.toFixed(5), 'hoy', gastado.toFixed(4));
+  contar('ayuda', yo?.persona?.id);
   return salida;
 }
 
@@ -120,7 +156,7 @@ async function ayuda(q) {
 const LEER = {
   '/api/oficios': () => OFICIOS.map(([n, s]) => [n, s]),
   '/api/version': () => ({ v: base.S.v }),
-  '/api/datos': async q => ver(await quienEs(q)),
+  '/api/datos': async q => ({ ...await verTodo(await quienEs(q)), correo: hayCorreo() }),
   '/api/entrevista/estado': async q => ({ ia: hayClave() && Boolean((await quienEs(q))?.persona), total: TOTAL }),
 };
 const MAL = 'El correo o la contraseña no coinciden.';
@@ -149,12 +185,38 @@ const ENVIAR = {
     await iniciar(r, { persona: c.persona_id });
     return { datos: verPersona(c.persona_id), msg };
   },
+  // contraseña olvidada: se manda un enlace al correo de la cuenta. La respuesta es la misma haya o no cuenta, para no revelar quién tiene una.
+  async '/api/cuenta/olvide'(b, q) {
+    if (!hayCorreo()) throw new Aviso(503, 'Por ahora la contraseña nueva la da la oficina: acercate con tu DNI.');
+    limite('olvide', ipDe(q), 10, HORA); const mail = correo(b.mail); limite('olvide', mail, 3, HORA, 'Ya te mandamos varios enlaces. Revisá tu correo, también el no deseado, o probá de nuevo en una hora.');
+    const [c] = await base.q('select persona_id from cuentas where correo=$1', [mail]);
+    if (c) {
+      const t = randomBytes(32).toString('base64url');
+      await base.q('delete from recuperos where persona_id=$1 or vence<now()', [c.persona_id]);
+      await base.q('insert into recuperos values ($1,$2,$3)', [huella(t), c.persona_id, new Date(Date.now() + HORA).toISOString()]);
+      mandar(mail, 'clave', correoClave(base.S.personas.find(p => p.id === c.persona_id)?.n, SITIO + '/#clave-nueva=' + t));
+    }
+    return { msg: 'Si hay una cuenta con ese correo, te mandamos un enlace para crear una contraseña nueva. Revisá también el correo no deseado.' };
+  },
+  async '/api/cuenta/clave-nueva'(b, q, r) {
+    limite('nueva', ipDe(q), 20, HORA);
+    const t = texto(b.token, 100), nueva = clave(b.clave);
+    const [x] = t ? await base.q('delete from recuperos where huella=$1 returning persona_id, vence', [huella(t)]) : []; // el enlace se usa una sola vez
+    if (!x || new Date(x.vence) < new Date()) throw new Aviso(400, 'El enlace venció o ya se usó. Pedí otro con tu correo.');
+    const h = await cifrar(nueva);
+    await base.cambiar(S => {
+      const R = reglas(S), p = R.persona(x.persona_id); R.log(p, 'Creó una contraseña nueva con el enlace del correo');
+      return { sql: async s => { await s('update cuentas set clave=$1 where persona_id=$2', [h, p.id]); await s('delete from sesiones where persona_id=$1', [p.id]); } };
+    });
+    await iniciar(r, { persona: x.persona_id });
+    return { datos: verPersona(x.persona_id), msg: 'Listo, ya tenés tu contraseña nueva.' };
+  },
   async '/api/equipo/entrar'(b, q, r) {
     const mail = texto(b.mail, 200).toLowerCase(); limite('equipo', ipDe(q), 30, 10 * MIN); limite('equipo', mail, 10, 10 * MIN);
     const [e] = await base.q('select * from equipo where correo=$1', [mail]);
     if (!(await coincide(String(b.clave ?? '').slice(0, 200), e?.clave))) throw new Aviso(401, MAL);
     await iniciar(r, { equipo: mail });
-    return { datos: ver({ equipo: e }), msg: '' };
+    return { datos: await verTodo({ equipo: e }), msg: '' };
   },
   async '/api/salir'(b, q, r) {
     const t = tokenDe(q); if (t) await base.q('delete from sesiones where huella=$1', [huella(t)]);
@@ -165,6 +227,7 @@ const ENVIAR = {
     limite('clave', id, 10, 10 * MIN);
     const [c] = await base.q(`select clave from ${tabla} where ${col}=$1`, [id]);
     if (!(await coincide(String(b.actual ?? '').slice(0, 200), c?.clave))) throw new Aviso(400, 'La contraseña actual no coincide.');
+    if (String(b.nueva ?? '') === String(b.actual ?? '')) throw new Aviso(400, 'La contraseña nueva tiene que ser distinta de la que usás ahora.');
     await base.q(`update ${tabla} set clave=$1 where ${col}=$2`, [await cifrar(clave(b.nueva)), id]);
     await base.q(`delete from sesiones where ${yo.equipo ? 'equipo_correo' : 'persona_id'}=$1 and huella<>$2`, [id, huella(tokenDe(q))]); // cierra las otras sesiones
     return { msg: 'Contraseña cambiada' };
@@ -177,7 +240,7 @@ const ENVIAR = {
         const R = reglas(S, yo.equipo.correo), p = R.persona(b.p); R.log(p, 'La oficina restableció su contraseña');
         return { sql: async s => { await s('update cuentas set clave=$1 where persona_id=$2', [h, p.id]); await s('delete from sesiones where persona_id=$1', [p.id]); } };
       });
-      return { datos: ver(yo), msg: 'Contraseña restablecida', nueva };
+      return { datos: await verTodo(yo), msg: 'Contraseña restablecida', nueva };
     }
     let msg;
     await base.cambiar(S => {
@@ -185,7 +248,7 @@ const ENVIAR = {
       if (!Object.hasOwn(L, b.a)) throw new Aviso(400, 'Pedido inválido.');
       msg = yo.equipo ? L[b.a](b) : L[b.a](b, R.persona(yo.persona.id));
     });
-    return { datos: yo.equipo ? ver(yo) : verPersona(yo.persona.id), msg };
+    return { datos: yo.equipo ? await verTodo(yo) : verPersona(yo.persona.id), msg };
   },
   async '/api/empresa/pedir'(b, q) { limite('pedir', ipDe(q), 10, HORA); let id; await base.cambiar(S => { id = reglas(S).EMPRESA.pedir(b); }); return pedido(id); },
   async '/api/empresa/ver'(b, q) { limite('ver', ipDe(q), 30, 10 * MIN); return pedido(b.cod); },
@@ -204,6 +267,14 @@ const MP = {
   '/mp/hand_landmarker.task': ['./modelos/hand_landmarker.task', 'application/octet-stream'],
   // escuelas, institutos y facultades de Tucumán para el CV (padrón oficial de Nación); se arma una vez, ver README
   '/datos/escuelas.json': ['./escuelas.json', 'application/json; charset=utf-8'],
+  // imágenes de Migue y jsPDF: van aparte de la página para que la portada cargue rápido; se bajan cuando hacen falta
+  '/migue/hola.webp': ['./migue/hola.webp', 'image/webp'],
+  '/migue/normal.webp': ['./migue/normal.webp', 'image/webp'],
+  '/migue/entrevista.webp': ['./migue/entrevista.webp', 'image/webp'],
+  '/migue/entrevistaC.webp': ['./migue/entrevistaC.webp', 'image/webp'],
+  '/migue/piensa.webp': ['./migue/piensa.webp', 'image/webp'],
+  '/migue/feliz.webp': ['./migue/feliz.webp', 'image/webp'],
+  '/js/jspdf.min.js': ['./jspdf.min.js', 'text/javascript; charset=utf-8'],
 };
 // Clips de Migue para la entrevista (generados una sola vez; reproducirlos no tiene costo). Se sirven por partes, como pide Safari.
 const VIDEOS = { '/videos/migue-escucha.mp4': './videos/escucha.mp4', '/videos/migue-habla.mp4': './videos/habla.mp4' };
@@ -248,7 +319,7 @@ export const servidor = createServer(async (q, r) => {
       const yo = await exigir(q); if (!yo.persona) throw new Aviso(403, 'Esto es para quienes buscan trabajo.');
       if (!hayClave()) throw new Aviso(503, 'Migue todavía no está conectado.');
       cuidarGasto(yo.persona.id);
-      const { usd, ...salida } = await MIGUE[ruta](await cuerpo(q, MAX_AUDIO)); gastado += usd;
+      const b = await cuerpo(q, MAX_AUDIO), { usd, ...salida } = await MIGUE[ruta](b); gastado += usd; contarMigue(ruta, b, yo.persona.id);
       console.log(new Date().toISOString(), ruta, 200, 'usd', usd.toFixed(5), 'hoy', gastado.toFixed(4));
       return json(200, salida);
     }
@@ -263,5 +334,5 @@ export const servidor = createServer(async (q, r) => {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const puerto = Number(process.env.PUERTO) || 8130;
-  servidor.listen(puerto, '127.0.0.1', () => console.log(`Empleo en http://localhost:${puerto} · Migue ${hayClave() ? 'conectado a la IA' : 'sin clave: usa preguntas fijas'}`));
+  servidor.listen(puerto, '127.0.0.1', () => console.log(`Empleo en http://localhost:${puerto} · Migue ${hayClave() ? 'conectado a la IA' : 'sin clave: usa preguntas fijas'} · correos ${hayCorreo() ? 'activados' : 'sin configurar'}`));
 }

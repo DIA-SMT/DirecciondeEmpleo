@@ -20,6 +20,15 @@ create table if not exists pedidos (        -- lo que mandan las empresas desde 
   contacto text not null, telefono text not null, puesto text not null, oficio text not null, cantidad int not null,
   fecha timestamptz not null, vacante_id text references vacantes
 );
+-- verificación de empresas: sin CUIT ni "verificada" = cargada antes de que se pidiera, falta verificarla
+alter table empresas add column if not exists cuit text;
+alter table empresas add column if not exists razon_social text;
+alter table empresas add column if not exists verificada jsonb;   -- {f: fecha, por: quién, tel: teléfono con el que se confirmó}
+create unique index if not exists empresas_cuit on empresas (cuit);
+alter table pedidos add column if not exists cuit text;
+alter table pedidos add column if not exists razon_social text;
+alter table pedidos add column if not exists cargo text;
+alter table pedidos add column if not exists controles jsonb;     -- {arca, tel, conv: ya controlado; telv: teléfono al que se llamó}
 create table if not exists personas (
   id text primary key, nombre text not null, dni text not null unique, telefono text not null, correo text not null,
   nacimiento text not null, barrio text not null, acepto_datos timestamptz not null,
@@ -48,3 +57,8 @@ create table if not exists sesiones (
   equipo_correo text references equipo on delete cascade, vence timestamptz not null,
   check ((persona_id is null) <> (equipo_correo is null))
 );
+-- enlaces para crear una contraseña nueva por correo: solo la huella del enlace, sirve una vez y vence en 1 hora
+-- uso de Migue: solo cuántas veces por día y cuántas personas distintas; nunca qué se dijo
+create table if not exists uso (dia date not null, tipo text not null, n int not null, primary key (dia, tipo));
+create table if not exists uso_personas (tipo text not null, persona_id text not null references personas on delete cascade, primary key (tipo, persona_id));
+create table if not exists recuperos (huella text primary key, persona_id text not null references personas on delete cascade, vence timestamptz not null);
